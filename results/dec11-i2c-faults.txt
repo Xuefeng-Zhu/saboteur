@@ -39,5 +39,7 @@ a driver_down and tried to start a second i2c-virtio (PCI_ERR_ATTACH_EXCLUSIVE) 
 kept the same pid: a supervisor false positive, not a crash (kept in results/supervisor-false-positive/).
 Fixes: kill by args (`pidin -f aA`), log supervisors_running, require two consecutive pidin misses, and
 use driver pid before/after as the authoritative crash oracle. All 6 sessions were re-run with exactly
-one supervisor: identical event logs and identical counts to the table above (superseded first batch kept
+one supervisor: identical counts to the table above; event logs byte-identical for 5 of 6, and for hang s99
+the faults hit the same request numbers but the first event records a different descriptor head (0 vs 2),
+because head indices come from the driver's free list (guest state), not from the seed (superseded first batch kept
 in results/superseded-multi-supervisor/).

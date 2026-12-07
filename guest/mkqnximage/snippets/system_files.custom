@@ -1,3 +1,7 @@
 # Saboteur additions
 bin/devb-virtio=sbin/devb-virtio
 bin/mkqnx6fs=sbin/mkqnx6fs
+# Saboteur virtio-i2c target: Patchbay's QNX i2c-virtio driver (MIT, github.com/Marc-Dvci/Patchbay),
+# built with `make -C third_party/Patchbay/driver` (qcc -Vgcc_ntox86_64).
+[uid=0 gid=0 perms=755] bin/i2c-virtio=/workspace/saboteur/third_party/Patchbay/driver/build/x86_64/i2c-virtio
+[uid=0 gid=0 perms=755] bin/pbprobe=/workspace/saboteur/third_party/Patchbay/driver/build/x86_64/pbprobe

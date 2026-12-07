@@ -117,14 +117,14 @@ impl BlkBackend {
 }
 
 /// One request's descriptors flattened.
-struct Req {
+pub(crate) struct Req {
     #[allow(dead_code)]
-    head: u16,
-    rd: Vec<(GuestAddress, u32)>,
-    wr: Vec<(GuestAddress, u32)>,
+    pub(crate) head: u16,
+    pub(crate) rd: Vec<(GuestAddress, u32)>,
+    pub(crate) wr: Vec<(GuestAddress, u32)>,
 }
 
-fn gather(mem: &GuestMemoryMmap<()>, segs: &[(GuestAddress, u32)]) -> IoResult<Vec<u8>> {
+pub(crate) fn gather(mem: &GuestMemoryMmap<()>, segs: &[(GuestAddress, u32)]) -> IoResult<Vec<u8>> {
     let mut v = Vec::new();
     for (a, l) in segs {
         let mut b = vec![0u8; *l as usize];
@@ -134,7 +134,7 @@ fn gather(mem: &GuestMemoryMmap<()>, segs: &[(GuestAddress, u32)]) -> IoResult<V
     Ok(v)
 }
 
-fn scatter(mem: &GuestMemoryMmap<()>, segs: &[(GuestAddress, u32)], data: &[u8]) -> IoResult<()> {
+pub(crate) fn scatter(mem: &GuestMemoryMmap<()>, segs: &[(GuestAddress, u32)], data: &[u8]) -> IoResult<()> {
     let mut off = 0usize;
     for (a, l) in segs {
         if off >= data.len() {
@@ -204,7 +204,7 @@ impl BlkState {
 }
 
 
-fn write_status_and_data(
+pub(crate) fn write_status_and_data(
     mem: &GuestMemoryMmap<()>,
     wr: &[(GuestAddress, u32)],
     wr_total: u32,
@@ -227,7 +227,7 @@ fn write_status_and_data(
     Ok(())
 }
 
-fn place_used(vring: &VringRwLock, mem: &GuestMemoryMmap<()>, qsize: u16, plan: &crate::mutate::UsedPlan) {
+pub(crate) fn place_used(vring: &VringRwLock, mem: &GuestMemoryMmap<()>, qsize: u16, plan: &crate::mutate::UsedPlan) {
     let needs_raw = plan.raw || plan.idx_delta != 0 || plan.dup_id.is_some();
     if needs_raw {
         let mut g = vring.get_mut();

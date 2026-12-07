@@ -1,0 +1,33 @@
+# Dec 11 benign virtio-i2c (2026-12-07 America/Los_Angeles, QEMU 10.0.13 TCG, QNX 8.0 x86_64)
+
+Driver: Patchbay i2c-virtio @ bd2ffcd, built qcc -Vgcc_ntox86_64 (scripts/fetch-patchbay.sh)
+Device: saboteur --device i2c (24C02-style EEPROM @0x50; other addresses NAK)
+
+## driver start
+i2c-virtio: virtio I2C adapter 0 at PCI 0:6.0, queue 64, irq 10, timeout 1000 ms
+backend: i2c: guest acked features 0x140000001
+
+## pbprobe
+i2c-write addr=0x50 reg=0x10 rc=EOK data=- guest_ms=3
+i2c-write addr=0x50 reg=0x11 rc=EOK data=- guest_ms=0
+i2c-read addr=0x50 reg=0x10 rc=EOK data=ab5a guest_ms=2
+i2c-read addr=0x50 reg=0x10 rc=EOK data=ab5affff guest_ms=0
+i2c-read addr=0x50 reg=0x10 rc=EOK data=ab5affff guest_ms=0
+i2c-read addr=0x50 reg=0x10 rc=EOK data=ab5affff guest_ms=0
+i2c-read addr=0x28 reg=0x00 rc=EIO data=- guest_ms=1
+i2c-recv addr=0x50 reg=- rc=EOK data=ffff guest_ms=1
+
+## sab_i2c_workload --iters 3 --blocks 16 --seed 7 (guest, over virtio)
+SAB ITER ok iter=0 crc=6a0fc3af
+SAB ITER ok iter=1 crc=ed3516ca
+SAB ITER ok iter=2 crc=35ea0f2e
+SAB LAT ops=96 max_ms=0.907 p50_ms=0.200
+SAB DONE iters=3
+
+## same command, --sim (host gcc build, in-process EEPROM)
+SAB ITER ok iter=0 crc=6a0fc3af
+SAB ITER ok iter=1 crc=ed3516ca
+SAB ITER ok iter=2 crc=35ea0f2e
+
+CRCs identical: data path over vhost-user-i2c is byte-exact.
+backend STATS: {"dev":"i2c","reqs":157,"naks":2,"mutations":0,"mutator":"benign","seed":0}

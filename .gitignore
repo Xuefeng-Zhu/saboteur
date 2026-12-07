@@ -3,3 +3,5 @@ logs/
 guest/sab_workload
 /private/
 guest/sab_raw_io
+third_party/
+guest/sab_i2c_workload

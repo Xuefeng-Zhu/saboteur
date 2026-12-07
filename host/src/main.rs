@@ -1,4 +1,5 @@
 mod blk;
+mod i2c;
 mod mutate;
 mod rng;
 
@@ -21,6 +22,9 @@ use mutate::{Kind, Mutator};
 struct Args {
     #[command(subcommand)]
     cmd: Option<Cmd>,
+    /// device personality: blk (vhost-user-blk) or i2c (vhost-user-i2c, EEPROM at 0x50)
+    #[arg(long, default_value = "blk")]
+    device: String,
     /// vhost-user unix socket path (we listen; QEMU connects)
     #[arg(long, default_value = "/tmp/saboteur-blk.sock")]
     socket: String,
@@ -76,7 +80,29 @@ fn make_mutator(name: &str, seed: u64, rate: f64, after: u64) -> Result<Mutator,
     Ok(Mutator::new(kind, seed, rate, after))
 }
 
-fn serve_control(path: PathBuf, backend: Arc<blk::BlkBackend>) {
+/// What the control socket needs from a device personality.
+pub trait Controlled: Send + Sync + 'static {
+    fn stats_json(&self) -> String;
+    fn set_mutator(&self, m: Mutator);
+}
+impl Controlled for blk::BlkBackend {
+    fn stats_json(&self) -> String {
+        self.st.lock().unwrap().stats_json()
+    }
+    fn set_mutator(&self, m: Mutator) {
+        self.st.lock().unwrap().set_mutator(m)
+    }
+}
+impl Controlled for i2c::I2cBackend {
+    fn stats_json(&self) -> String {
+        self.st.lock().unwrap().stats_json()
+    }
+    fn set_mutator(&self, m: Mutator) {
+        self.st.lock().unwrap().set_mutator(m)
+    }
+}
+
+fn serve_control<B: Controlled>(path: PathBuf, backend: Arc<B>) {
     let _ = std::fs::remove_file(&path);
     let listener = match UnixListener::bind(&path) {
         Ok(l) => l,
@@ -97,7 +123,7 @@ fn serve_control(path: PathBuf, backend: Arc<blk::BlkBackend>) {
     }
 }
 
-fn handle_control_client(stream: UnixStream, backend: Arc<blk::BlkBackend>) {
+fn handle_control_client<B: Controlled>(stream: UnixStream, backend: Arc<B>) {
     let mut reader = BufReader::new(stream.try_clone().unwrap());
     let mut writer = stream;
     let mut line = String::new();
@@ -110,10 +136,7 @@ fn handle_control_client(stream: UnixStream, backend: Arc<blk::BlkBackend>) {
         }
         let parts: Vec<&str> = line.trim().split_whitespace().collect();
         let resp = match parts.as_slice() {
-            ["STATS"] => {
-                let st = backend.st.lock().unwrap();
-                st.stats_json() + "\n"
-            }
+            ["STATS"] => backend.stats_json() + "\n",
             ["LIST"] => mutate::list_table(),
             ["SET", name, seed, rate, after] => {
                 match (
@@ -126,7 +149,6 @@ fn handle_control_client(stream: UnixStream, backend: Arc<blk::BlkBackend>) {
                     (),
                 ) {
                     (Ok(m), ()) => {
-                        let mut st = backend.st.lock().unwrap();
                         info!(
                             "control SET mutator={} seed={} rate={} after={}",
                             m.kind.name(),
@@ -134,7 +156,7 @@ fn handle_control_client(stream: UnixStream, backend: Arc<blk::BlkBackend>) {
                             m.rate,
                             m.after
                         );
-                        st.set_mutator(m);
+                        backend.set_mutator(m);
                         "OK\n".into()
                     }
                     (Err(e), ()) => format!("ERR {e}\n"),
@@ -177,27 +199,43 @@ fn main() {
             .unwrap_or_else(|e| panic!("event-log {p:?}: {e}"))
     });
     let _ = std::fs::remove_file(&a.socket);
-    let backend = Arc::new(blk::BlkBackend::new(a.size_mib, mutator, event_log));
+    match a.device.as_str() {
+        "blk" => {
+            let backend = Arc::new(blk::BlkBackend::new(a.size_mib, mutator, event_log));
+            info!(
+                "saboteur blk: {} MiB RAM disk, mutator={} seed={} rate={} after={}, listening on {}",
+                a.size_mib, a.mutator, a.seed, a.rate, a.after, a.socket
+            );
+            run(&a, "saboteur-blk", backend, |b| b.st.lock().unwrap().reqs);
+        }
+        "i2c" => {
+            let backend = Arc::new(i2c::I2cBackend::new(mutator, event_log));
+            info!(
+                "saboteur i2c: EEPROM @0x{:02x}, mutator={} seed={} rate={} after={}, listening on {}",
+                i2c::EEPROM_ADDR, a.mutator, a.seed, a.rate, a.after, a.socket
+            );
+            run(&a, "saboteur-i2c", backend, |b| b.st.lock().unwrap().reqs);
+        }
+        other => {
+            eprintln!("unknown --device `{other}` (blk|i2c)");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn run<B>(a: &Args, name: &str, backend: Arc<B>, reqs: impl Fn(&B) -> u64)
+where
+    B: Controlled + vhost_user_backend::VhostUserBackend<Bitmap = (), Vring = vhost_user_backend::VringRwLock>,
+{
     if let Some(c) = a.control.clone() {
         let be = backend.clone();
         thread::spawn(move || serve_control(c, be));
     }
-    info!(
-        "saboteur blk: {} MiB RAM disk, mutator={} seed={} rate={} after={}, listening on {}",
-        a.size_mib,
-        a.mutator,
-        a.seed,
-        a.rate,
-        a.after,
-        a.socket
-    );
     loop {
         let mem = GuestMemoryAtomic::new(GuestMemoryMmap::<()>::new());
-        let mut daemon =
-            VhostUserDaemon::new("saboteur-blk".into(), backend.clone(), mem).expect("daemon");
+        let mut daemon = VhostUserDaemon::new(name.into(), backend.clone(), mem).expect("daemon");
         let r = daemon.serve(&a.socket);
-        let reqs = backend.st.lock().unwrap().reqs;
-        info!("session ended: {:?}; requests so far={}", r, reqs);
+        info!("session ended: {:?}; requests so far={}", r, reqs(&backend));
         if !a.persist {
             break;
         }

@@ -122,7 +122,28 @@ Short end-to-end demo: `scripts/demo.sh` (result: TBD). The [codelab](docs/codel
 ### Long run
 
 <!-- LONGRUN-RESULTS -->
-TBD (long run in progress; numbers filled in only after measurement).
+Measured run: `scripts/longrun.sh 3700 results/longrun-20261207b` (QNX 8.0 x86_64 guest on QEMU TCG, started 2026-12-07 10:46:32 PST, ended 11:49:38 PST). Raw logs, case JSON and the public report are in [results/longrun-20261207b/](results/longrun-20261207b/); open `results/longrun-20261207b/report/index.html`.
+
+| Metric | Value |
+|---|---|
+| Duration | 3769 s (62 min 49 s) of wall clock; requested 3700 s |
+| Cases run | 101 (52 virtio-blk against QNX `devb-virtio`, 49 virtio-i2c against Patchbay `i2c-virtio`), 5 cycles, 5 cold boots |
+| Driver crashes | 3 (all virtio-blk; details withheld, see below); 0 for Patchbay |
+| Hangs (guest operation exceeded its timeout) | 18 (17 virtio-blk, 1 virtio-i2c) |
+| Silent corruption cases (wrong data, success status) | 10 cases, 702 corrupt bytes total (6 blk / 624 bytes, 4 i2c / 78 bytes) |
+| Kernel survived | 100% (101 of 101 cases; serial heartbeat plus SSH probe) |
+| Recovered to benign I/O after the fault | 100% (101 of 101) |
+| Median driver restart time (supervisor) | not measured: the supervisor recorded 0 restart samples |
+| Harness-forced driver restarts | 20 (all virtio-blk); median 1396.5 ms, host clock, includes forced-kill and relaunch |
+| Degraded after recovery (Patchbay) | 4 of 49 i2c cases (`irq_storm` x3, `used_idx_back` x1); see the report |
+| Cold reboots needed to recover | 0 |
+
+Caveats:
+
+- The harness logged one host freeze (`HOST FREEZE gap=377s`, near the end of cycle 5). That cycle therefore contains only one case, and the elapsed time includes the pause. QEMU runs under TCG, so absolute latencies are not representative of KVM or real hardware.
+- Findings against QNX-supplied drivers are reported only as category counts; per-case mutator, seed and replay details are kept private pending triage. Replay commands for the Patchbay findings are in the report.
+- Cycles 1 to 4 ran each mutator once per device per cycle (seeds 11xxx to 14xxx, i.e. four seeds per mutator); cycle 5 ran one case. The run is a sample, not coverage of the whole fault space.
+- Counts come from `scripts/report.py` over the case JSON files; "crash" means the driver PID changed or vanished without the harness restarting it, and "hang" means a fault-phase guest operation exceeded its timeout.
 
 ### Short I2C sessions (Dec 11)
 

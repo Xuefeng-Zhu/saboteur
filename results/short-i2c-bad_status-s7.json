@@ -1,0 +1,5 @@
+{"device":"virtio-i2c","driver":"Patchbay i2c-virtio","mutator":"bad_status","seed":7,"rate":0.1,"iters":5,
+ "workload_rc":0,"hang":false,"heartbeats":1,"iters_ok":0,"iters_bad":5,
+ "silent_corruptions":0,"io_errors":24,"driver_timeout_resets_logged":0,"driver_downs":0,"restart_ms_samples":[],
+ "mutations_logged":25,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
+ "guest_log":"results/guest-i2c-bad_status-s7.log","events":"results/events-i2c-bad_status-s7.jsonl","replay":"scripts/i2c-session.sh bad_status 7 0.1 5"}

@@ -10,10 +10,17 @@ Each session ends with SET benign + 1 benign iteration ("recovered").
 | benign (control) | 0 | 0 | 0 | 3/3 iters ok | alive, same pid | alive | yes |
 | hang (R6) | 99 | 0.05 | 13 dropped completions | 13 EIO, 0 corrupt; max op 1023.7 ms (guest clock) | alive, same pid; 13 "timeout ... device reset" | alive | yes |
 | used_id_oob (R3) | 5 | 0.1 | 23 out-of-range used ids | 23 EIO, 0 corrupt | alive, same pid, 0 restarts | alive | yes |
+| bad_status (R7) | 7 | 0.1 | 25 invalid status bytes | 24 EIO, 0 corrupt | alive, same pid | alive | yes |
+| used_len_zero (R2) | 3 | 0.1 | 21 used.len=0 | 19 EIO, 0 corrupt | alive, same pid | alive | yes |
 | silent_corrupt (R7) | 42 | 0.2 | 15 reads with 1-8 bit flips, status OK | 53 corrupt bytes, 0 EIO | alive, same pid | alive | yes |
 
+Fault -> error accounting: replaying the event log through the workload's request pattern (write = 1 req,
+read-back = 2 reqs in one transaction, a failed write skips its read) predicts exactly the measured EIO counts
+for all four error-type modes (hang 13, used_id_oob 23, bad_status 24, used_len_zero 19): every injected fault
+surfaced as exactly one EIO for the affected transaction, none was silently accepted.
+
 Findings:
-- Containment: 0 driver crashes, 0 kernel failures, 0 supervisor restarts in 3 fault sessions.
+- Containment: 0 driver crashes, 0 kernel failures, 0 supervisor restarts in 5 fault sessions.
 - Patchbay validates used.id (pb_vq_get_used: id >= size -> -EIO, ring reset) and bounds every
   request with its -t timeout followed by a device reset. 1:1 mapping fault -> EIO observed.
 - silent_corrupt is undetectable at the driver by design: virtio-i2c carries no integrity check, so the

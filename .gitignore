@@ -2,3 +2,4 @@ host/target/
 logs/
 guest/sab_workload
 /private/
+guest/sab_raw_io

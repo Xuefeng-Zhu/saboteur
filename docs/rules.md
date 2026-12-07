@@ -19,7 +19,7 @@ then reviewed by hand against the cited sections.
 | R4 | 5.2.4 / 5.2.6 virtio-blk config `capacity` `(verify)` | Device MUST expose a truthful, stable capacity (in 512-byte sectors) in config space for the lifetime of the device (absent a documented resize). | `cfg_capacity_zero`, `cfg_capacity_huge`, `cfg_capacity_flap` |
 | R5 | 2.2 Feature Bits / 6 Reserved Feature Bits `(verify)` | Device MUST only offer feature bits it implements; reserved/unknown bits MUST NOT be offered. Device SHOULD offer `VIRTIO_F_VERSION_1` when speaking modern virtio. | `feat_drop_version1`, `feat_extra_bits` |
 | R6 | 2.7.10 / 2.7.21 Used Buffer Notification `(verify)` | Device MUST notify the driver when it has used buffers (subject to event-idx suppression) and MUST NOT flood notifications without cause. Completing without notifying (when required) and never completing both violate the contract. | `irq_storm`, `irq_none`, `hang` |
-| R7 | 5.2.6.1 Device Operation / status byte `(verify)` | Device MUST write a valid status (`VIRTIO_BLK_S_OK` / `IOERR` / `UNSUPP`) and MUST return correct data for successful reads. | `bad_status`, `silent_corrupt` |
+| R7 | 5.2.6.1 Device Operation / status byte `(verify)` | Device MUST write a valid status (`VIRTIO_BLK_S_OK` / `IOERR` / `UNSUPP`) and MUST return correct data for successful reads. Completions MUST correspond to the offered buffers (no swapped payloads / wrong order with another request's data). | `bad_status`, `silent_corrupt`, `wrong_completion` |
 | R8 | 2.1.2 Device Status Field — `DEVICE_NEEDS_RESET` `(verify)` | When the device encounters an unrecoverable error it MUST set `DEVICE_NEEDS_RESET` and SHOULD stop normal processing until the driver resets it. Saboteur emulates this over vhost-user by dropping further completions (vhost-user cannot poke device status directly); limitation documented. | `needs_reset` |
 
 ## Limitations
@@ -27,5 +27,5 @@ then reviewed by hand against the cited sections.
 * `needs_reset` cannot set the real PCI/MMIO device-status bit through
   vhost-user; it stops completing I/O and logs `NEEDS_RESET emulated`.
 * Feature-bit mutators may be filtered by QEMU before the guest sees them.
-* `wrong_completion` (shuffled order / swapped payloads across two pending
-  requests) is deferred; current mutators cover the per-request surface.
+* `wrong_completion` holds one completion then swaps payloads with the next
+  request and completes the newer head first (out of order).

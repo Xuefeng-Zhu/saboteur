@@ -33,6 +33,16 @@ pub const S_UNSUPP: u8 = 2;
 
 type GM = GuestMemoryAtomic<GuestMemoryMmap<()>>;
 
+/// Deferred completion for wrong_completion pairing.
+pub struct HeldReq {
+    pub head: u16,
+    pub status: u8,
+    pub used_len: u32,
+    pub data: Vec<u8>,
+    pub wr: Vec<(GuestAddress, u32)>,
+    pub wr_total: u32,
+}
+
 pub struct BlkState {
     pub disk: Vec<u8>,
     pub mem: Option<GM>,
@@ -40,6 +50,7 @@ pub struct BlkState {
     pub reqs: u64,
     pub acked: u64,
     pub event_log: Option<File>,
+    pub held: Option<HeldReq>,
 }
 
 impl BlkState {
@@ -59,6 +70,7 @@ impl BlkState {
     pub fn set_mutator(&mut self, m: Mutator) {
         self.mutator = m;
         self.reqs = 0;
+        self.held = None;
     }
     pub fn stats_json(&self) -> String {
         format!(
@@ -86,6 +98,7 @@ impl BlkBackend {
                 reqs: 0,
                 acked: 0,
                 event_log,
+                held: None,
             })),
             queue_size: 256,
         }
@@ -190,6 +203,52 @@ impl BlkState {
     }
 }
 
+
+fn write_status_and_data(
+    mem: &GuestMemoryMmap<()>,
+    wr: &[(GuestAddress, u32)],
+    wr_total: u32,
+    status: u8,
+    data: &[u8],
+) -> IoResult<()> {
+    if !data.is_empty() {
+        scatter(mem, wr, data)?;
+    }
+    if wr_total > 0 {
+        let mut rem = wr_total - 1;
+        for (a, l) in wr {
+            if rem < *l {
+                mem.write_slice(&[status], GuestAddress(a.0 + rem as u64)).ok();
+                break;
+            }
+            rem -= *l;
+        }
+    }
+    Ok(())
+}
+
+fn place_used(vring: &VringRwLock, mem: &GuestMemoryMmap<()>, qsize: u16, plan: &crate::mutate::UsedPlan) {
+    let needs_raw = plan.raw || plan.idx_delta != 0 || plan.dup_id.is_some();
+    if needs_raw {
+        let mut g = vring.get_mut();
+        let q = g.get_queue_mut();
+        let used_ring = q.used_ring();
+        let base = q.next_used();
+        write_used_elem(mem, used_ring, qsize, base, plan.id as u32, plan.len);
+        let mut counter = base.wrapping_add(1);
+        q.set_next_used(counter);
+        if let Some(dup) = plan.dup_id {
+            write_used_elem(mem, used_ring, qsize, counter, dup as u32, plan.len);
+            counter = counter.wrapping_add(1);
+            q.set_next_used(counter);
+        }
+        let published = (counter as i32 + plan.idx_delta) as u16;
+        publish_used_idx(mem, used_ring, published);
+    } else if let Err(e) = vring.add_used(plan.id, plan.len) {
+        warn!("add_used: {e}");
+    }
+}
+
 impl VhostUserBackend for BlkBackend {
     type Bitmap = ();
     type Vring = VringRwLock;
@@ -287,42 +346,51 @@ impl VhostUserBackend for BlkBackend {
             if matches!(outcome, Outcome::Drop) {
                 continue; // never complete (hang / needs_reset)
             }
-
-            // write back read data (possibly corrupted) then the status byte
-            if !data.is_empty() {
-                scatter(&mem, &r.wr, &data)?;
-            }
-            if wr_total > 0 {
-                let mut rem = wr_total - 1;
-                for (a, l) in &r.wr {
-                    if rem < *l {
-                        mem.write_slice(&[status], GuestAddress(a.0 + rem as u64)).ok();
-                        break;
-                    }
-                    rem -= *l;
-                }
+            if matches!(outcome, Outcome::Hold) {
+                st.held = Some(HeldReq {
+                    head,
+                    status,
+                    used_len,
+                    data,
+                    wr: r.wr.clone(),
+                    wr_total,
+                });
+                continue;
             }
 
-            // place the used element
-            let needs_raw = plan.raw || plan.idx_delta != 0 || plan.dup_id.is_some();
-            if needs_raw {
-                let mut g = vring.get_mut();
-                let q = g.get_queue_mut();
-                let used_ring = q.used_ring();
-                let base = q.next_used();
-                write_used_elem(&mem, used_ring, qsize, base, plan.id as u32, plan.len);
-                let mut counter = base.wrapping_add(1);
-                q.set_next_used(counter);
-                if let Some(dup) = plan.dup_id {
-                    write_used_elem(&mem, used_ring, qsize, counter, dup as u32, plan.len);
-                    counter = counter.wrapping_add(1);
-                    q.set_next_used(counter);
-                }
-                let published = (counter as i32 + plan.idx_delta) as u16;
-                publish_used_idx(&mem, used_ring, published);
-            } else if let Err(e) = vring.add_used(plan.id, plan.len) {
-                warn!("add_used: {e}");
+            // If a prior request was held (wrong_completion), swap payloads and
+            // complete the current request first, then the held one (out of order).
+            if let Some(mut held) = st.held.take() {
+                std::mem::swap(&mut data, &mut held.data);
+                std::mem::swap(&mut status, &mut held.status);
+                std::mem::swap(&mut used_len, &mut held.used_len);
+                // plan.len should follow used_len for the current completion
+                let mut plan_cur = plan;
+                plan_cur.id = head;
+                plan_cur.len = used_len;
+                let plan_held = crate::mutate::UsedPlan {
+                    id: held.head,
+                    len: held.used_len,
+                    idx_delta: 0,
+                    dup_id: None,
+                    raw: false,
+                };
+                st.mutator.mutations += 1;
+                st.log_event(&format!(
+                    "{{\"swap\":true,\"first_complete_head\":{},\"held_head\":{}}}",
+                    head, held.head
+                ));
+                mutated_any = true;
+                write_status_and_data(&mem, &r.wr, wr_total, status, &data)?;
+                place_used(vring, &mem, qsize, &plan_cur);
+                write_status_and_data(&mem, &held.wr, held.wr_total, held.status, &held.data)?;
+                place_used(vring, &mem, qsize, &plan_held);
+                any = true;
+                continue;
             }
+
+            write_status_and_data(&mem, &r.wr, wr_total, status, &data)?;
+            place_used(vring, &mem, qsize, &plan);
             any = true;
         }
 

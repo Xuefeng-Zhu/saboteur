@@ -23,6 +23,7 @@ pub enum Kind {
     IrqNone,
     Hang,
     SilentCorrupt,
+    WrongCompletion,
     NeedsReset,
 }
 
@@ -47,6 +48,7 @@ impl Kind {
             IrqNone,
             Hang,
             SilentCorrupt,
+            WrongCompletion,
             NeedsReset,
         ]
     }
@@ -70,6 +72,7 @@ impl Kind {
             IrqNone => "irq_none",
             Hang => "hang",
             SilentCorrupt => "silent_corrupt",
+            WrongCompletion => "wrong_completion",
             NeedsReset => "needs_reset",
         }
     }
@@ -87,6 +90,7 @@ impl Kind {
             IrqStorm | IrqNone => "R6",
             Hang => "R6",
             SilentCorrupt => "R7",
+            WrongCompletion => "R7",
             NeedsReset => "R8",
         }
     }
@@ -110,6 +114,7 @@ impl Kind {
             IrqNone => "complete requests but never signal the queue",
             Hang => "accept requests and never complete them",
             SilentCorrupt => "flip bits in returned read data, status still OK",
+            WrongCompletion => "swap payloads between two pending requests; complete out of order",
             NeedsReset => "emulate NEEDS_RESET: stop completing after trigger",
         }
     }
@@ -123,6 +128,7 @@ impl Kind {
 pub enum Outcome {
     Complete,
     Drop, // never put on the used ring (hang)
+    Hold, // defer completion (wrong_completion first of a pair)
 }
 
 /// How to place the used element (lets mutators lie about id/len or go raw).
@@ -295,6 +301,10 @@ impl Mutator {
                     data[byte] ^= 1 << bit;
                 }
                 self.last_detail = format!("{{\"flips\":{flips}}}");
+            }
+            Kind::WrongCompletion => {
+                self.last_detail = format!("{{\"hold_head\":{head}}}");
+                return (Outcome::Hold, plan);
             }
             Kind::IrqStorm | Kind::IrqNone => {} // handled via extra_interrupts
             Kind::CfgCapacityZero
@@ -497,4 +507,36 @@ mod tests {
             assert!(t.contains(k.name()), "missing {}", k.name());
         }
     }
+
+    #[test]
+    fn wrong_completion_holds() {
+        let mut m = Mutator::new(Kind::WrongCompletion, 1, 1.0, 0);
+        let mut st = 0u8;
+        let mut len = 65u32;
+        let mut data = vec![1u8; 64];
+        assert_eq!(
+            m.plan(1, 3, 64, &mut st, &mut len, &mut data, 65).0,
+            Outcome::Hold
+        );
+        assert!(m.mutations >= 1);
+    }
+
+    #[test]
+    fn silent_corrupt_replay_identical_flips() {
+        fn flips(seed: u64) -> Vec<Vec<u8>> {
+            let mut m = Mutator::new(Kind::SilentCorrupt, seed, 1.0, 0);
+            let mut out = Vec::new();
+            for req in 1..=5u64 {
+                let mut st = 0u8;
+                let mut len = 65u32;
+                let mut data = vec![0u8; 64];
+                let _ = m.plan(req, 1, 64, &mut st, &mut len, &mut data, 65);
+                out.push(data);
+            }
+            out
+        }
+        assert_eq!(flips(123), flips(123));
+        assert_ne!(flips(123), flips(124));
+    }
+
 }

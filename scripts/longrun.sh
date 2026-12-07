@@ -141,7 +141,12 @@ I2C="hang:0.05 used_id_oob:0.1 bad_status:0.1 used_len_zero:0.1 used_len_huge:0.
 if [ $MODE = --one ]; then dev=$1; m=$2; s=$3; r=$4; ${dev}_case $m $s $r; exit; fi
 if [ $MODE = --setup ]; then guest_setup && echo SETUP_OK; exit; fi
 
-say "longrun start dur=${DUR}s out=$OUT"
+SEED0=${SEED0:-0}   # seed = SEED0 + cycle*1000 + case index, so separate runs never reuse seeds
+# host-clock watchdog: the dev box can be suspended while idle; log any wall-clock gap > 30 s so frozen
+# time is visible and can be excluded from the active duration
+( p=$(date +%s); while sleep 5; do n=$(date +%s); [ $((n-p)) -gt 30 ] && say "HOST FREEZE gap=$((n-p))s"; p=$n; done ) &
+WD=$!; trap 'kill $WD 2>/dev/null' EXIT
+say "longrun start dur=${DUR}s out=$OUT seed0=$SEED0"
 cold_boot "initial" || { say "initial boot failed"; exit 1; }
 START=$(date +%s); cycle=0
 while [ $(( $(date +%s) - START )) -lt $DUR ]; do
@@ -151,7 +156,7 @@ while [ $(( $(date +%s) - START )) -lt $DUR ]; do
     [ $phase = i2c ] && list=$I2C || list=$BLK
     for spec in $list; do
       [ $(( $(date +%s) - START )) -ge $DUR ] && break 2
-      idx=$((idx+1)); m=${spec%%:*}; r=${spec##*:}; s=$((cycle*1000+idx)); dev=$phase
+      idx=$((idx+1)); m=${spec%%:*}; r=${spec##*:}; s=$((SEED0+cycle*1000+idx)); dev=$phase
       pgrep -f "saboteur --socket /tmp/saboteur-blk.sock" >/dev/null && pgrep -f "saboteur --device i2c" >/dev/null || cold_boot "backend process gone before $dev $m s$s"
       T=20 sshg true >/dev/null 2>&1 || cold_boot "ssh dead before $dev $m s$s"
       say "case $dev $m s$s r$r: $(${dev}_case $m $s $r 2>>$RUNLOG | tail -1)"

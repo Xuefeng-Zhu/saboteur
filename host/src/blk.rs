@@ -1,11 +1,13 @@
-//! virtio-blk personality (vhost-user-blk). Benign RAM-backed disk + mutation hooks.
-use std::io::{self, Result as IoResult};
+//! virtio-blk personality (vhost-user-blk). Benign RAM-backed disk + seeded mutation hooks.
+//! The benign path is a correct device; mutators lie/stall/corrupt per docs/rules.md.
+use std::fs::File;
+use std::io::{self, Result as IoResult, Write as _};
 use std::sync::{Arc, Mutex};
 
 use log::{debug, info, warn};
 use vhost::vhost_user::message::{VhostUserProtocolFeatures, VhostUserVirtioFeatures};
 use vhost_user_backend::{VhostUserBackend, VringRwLock, VringT};
-use virtio_queue::QueueOwnedT;
+use virtio_queue::{QueueOwnedT, QueueT};
 use vm_memory::{Bytes, GuestAddress, GuestAddressSpace, GuestMemoryAtomic, GuestMemoryMmap};
 use vmm_sys_util::epoll::EventSet;
 
@@ -16,6 +18,10 @@ const VIRTIO_F_VERSION_1: u64 = 1 << 32;
 const VIRTIO_BLK_F_SEG_MAX: u64 = 1 << 2;
 const VIRTIO_BLK_F_BLK_SIZE: u64 = 1 << 6;
 const VIRTIO_BLK_F_FLUSH: u64 = 1 << 9;
+
+// used ring layout (virtio 1.2 split virtqueue): flags(u16) idx(u16) then 8-byte elems {id:u32,len:u32}
+const USED_RING_HEADER: u64 = 4;
+const USED_ELEM_SIZE: u64 = 8;
 
 pub const T_IN: u32 = 0;
 pub const T_OUT: u32 = 1;
@@ -33,6 +39,36 @@ pub struct BlkState {
     pub mutator: Mutator,
     pub reqs: u64,
     pub acked: u64,
+    pub event_log: Option<File>,
+}
+
+impl BlkState {
+    fn log_event(&mut self, detail: &str) {
+        if let Some(f) = self.event_log.as_mut() {
+            let line = format!(
+                "{{\"req\":{},\"mutator\":\"{}\",\"seed\":{},\"detail\":{}}}\n",
+                self.reqs,
+                self.mutator.kind.name(),
+                self.mutator.seed,
+                detail
+            );
+            let _ = f.write_all(line.as_bytes());
+            let _ = f.flush();
+        }
+    }
+    pub fn set_mutator(&mut self, m: Mutator) {
+        self.mutator = m;
+        self.reqs = 0;
+    }
+    pub fn stats_json(&self) -> String {
+        format!(
+            "{{\"reqs\":{},\"mutations\":{},\"mutator\":\"{}\",\"seed\":{}}}",
+            self.reqs,
+            self.mutator.mutations,
+            self.mutator.kind.name(),
+            self.mutator.seed
+        )
+    }
 }
 
 pub struct BlkBackend {
@@ -41,7 +77,7 @@ pub struct BlkBackend {
 }
 
 impl BlkBackend {
-    pub fn new(size_mib: u64, mutator: Mutator) -> Self {
+    pub fn new(size_mib: u64, mutator: Mutator, event_log: Option<File>) -> Self {
         BlkBackend {
             st: Arc::new(Mutex::new(BlkState {
                 disk: vec![0u8; (size_mib * 1024 * 1024) as usize],
@@ -49,6 +85,7 @@ impl BlkBackend {
                 mutator,
                 reqs: 0,
                 acked: 0,
+                event_log,
             })),
             queue_size: 256,
         }
@@ -68,6 +105,7 @@ impl BlkBackend {
 
 /// One request's descriptors flattened.
 struct Req {
+    #[allow(dead_code)]
     head: u16,
     rd: Vec<(GuestAddress, u32)>,
     wr: Vec<(GuestAddress, u32)>,
@@ -96,8 +134,19 @@ fn scatter(mem: &GuestMemoryMmap<()>, segs: &[(GuestAddress, u32)], data: &[u8])
     Ok(())
 }
 
+/// Raw writer for the used ring so mutators can lie about id/idx (bypasses add_used bounds checks).
+fn write_used_elem(mem: &GuestMemoryMmap<()>, used_ring: u64, size: u16, counter: u16, id: u32, len: u32) {
+    let slot = (counter % size) as u64;
+    let addr = used_ring + USED_RING_HEADER + slot * USED_ELEM_SIZE;
+    let _ = mem.write_slice(&id.to_le_bytes(), GuestAddress(addr));
+    let _ = mem.write_slice(&len.to_le_bytes(), GuestAddress(addr + 4));
+}
+fn publish_used_idx(mem: &GuestMemoryMmap<()>, used_ring: u64, idx: u16) {
+    let _ = mem.write_slice(&idx.to_le_bytes(), GuestAddress(used_ring + 2));
+}
+
 impl BlkState {
-    /// Execute one request against the RAM disk. Returns (status, bytes written to guest incl. status).
+    /// Execute one request against the RAM disk. Returns (status, used_len incl status, data to write back).
     fn execute(&mut self, mem: &GuestMemoryMmap<()>, r: &Req) -> IoResult<(u8, u32, Vec<u8>)> {
         let rd = gather(mem, &r.rd)?;
         if rd.len() < 16 {
@@ -206,6 +255,8 @@ impl VhostUserBackend for BlkBackend {
             let q = g.get_queue_mut();
             q.iter(gm.memory()).map_err(|e| io::Error::other(e.to_string()))?.collect()
         };
+        let qsize = self.queue_size as u16;
+        let mut mutated_any = false;
         let mut any = false;
         for chain in chains {
             let head = chain.head_index();
@@ -218,18 +269,30 @@ impl VhostUserBackend for BlkBackend {
                 }
             }
             st.reqs += 1;
-            let (mut status, mut used_len, mut data) = st.execute(&mem, &r)?;
-            let wr_total: u32 = r.wr.iter().map(|(_, l)| *l).sum();
             let nreq = st.reqs;
-            let out = st.mutator.on_complete(nreq, &mut status, &mut used_len, &mut data, wr_total);
-            if matches!(out, Outcome::Drop) {
-                continue; // never complete (hang)
+            let (mut status, mut used_len, mut data) = st.execute(&mem, &r)?;
+            debug!("req#{nreq} head={head} status={status} used_len={used_len} data={} wr={}", data.len(), r.wr.iter().map(|(_,l)|*l).sum::<u32>());
+            let wr_total: u32 = r.wr.iter().map(|(_, l)| *l).sum();
+
+            let m0 = st.mutator.mutations;
+            let (outcome, plan) =
+                st.mutator.plan(nreq, head, qsize, &mut status, &mut used_len, &mut data, wr_total);
+            let fired = st.mutator.mutations > m0;
+            if fired {
+                mutated_any = true;
+                let detail = st.mutator.take_detail().unwrap_or_else(|| "null".into());
+                st.log_event(&detail);
             }
+
+            if matches!(outcome, Outcome::Drop) {
+                continue; // never complete (hang / needs_reset)
+            }
+
+            // write back read data (possibly corrupted) then the status byte
             if !data.is_empty() {
                 scatter(&mem, &r.wr, &data)?;
             }
             if wr_total > 0 {
-                // status byte = last writable byte
                 let mut rem = wr_total - 1;
                 for (a, l) in &r.wr {
                     if rem < *l {
@@ -239,16 +302,36 @@ impl VhostUserBackend for BlkBackend {
                     rem -= *l;
                 }
             }
-            let id = st.mutator.used_id(head, self.queue_size as u16);
-            if let Err(e) = vring.add_used(id, used_len) {
+
+            // place the used element
+            let needs_raw = plan.raw || plan.idx_delta != 0 || plan.dup_id.is_some();
+            if needs_raw {
+                let mut g = vring.get_mut();
+                let q = g.get_queue_mut();
+                let used_ring = q.used_ring();
+                let base = q.next_used();
+                write_used_elem(&mem, used_ring, qsize, base, plan.id as u32, plan.len);
+                let mut counter = base.wrapping_add(1);
+                q.set_next_used(counter);
+                if let Some(dup) = plan.dup_id {
+                    write_used_elem(&mem, used_ring, qsize, counter, dup as u32, plan.len);
+                    counter = counter.wrapping_add(1);
+                    q.set_next_used(counter);
+                }
+                let published = (counter as i32 + plan.idx_delta) as u16;
+                publish_used_idx(&mem, used_ring, published);
+            } else if let Err(e) = vring.add_used(plan.id, plan.len) {
                 warn!("add_used: {e}");
             }
             any = true;
         }
+
         if any {
-            let storms = st.mutator.extra_interrupts();
-            for _ in 0..=storms {
-                vring.signal_used_queue()?;
+            let (should_signal, extra) = st.mutator.extra_interrupts(mutated_any);
+            if should_signal {
+                for _ in 0..=extra {
+                    vring.signal_used_queue()?;
+                }
             }
         }
         Ok(())

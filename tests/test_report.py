@@ -119,3 +119,39 @@ class ReportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LongRunFieldsTest(unittest.TestCase):
+    def test_forced_restart_and_degraded(self):
+        with TemporaryDirectory() as directory:
+            results = Path(directory) / "results"; out = Path(directory) / "out"
+            results.mkdir()
+            cases = {
+                "short-hang-s1.json": {"device": "virtio-blk", "driver": "devb-virtio", "mutator": "hang", "seed": 1,
+                                        "hang": True, "driver_alive": True, "driver_downs": 0, "kernel_alive": True,
+                                        "forced_restart_ms": 100, "recovered_benign_iter_ok": True},
+                "short-irq_none-s2.json": {"device": "virtio-blk", "driver": "devb-virtio", "mutator": "irq_none", "seed": 2,
+                                            "hang": False, "driver_alive": True, "driver_downs": 0, "kernel_alive": True,
+                                            "forced_restart_ms": 300, "recovered_benign_iter_ok": True},
+                "short-i2c-irq_storm-s3.json": {"device": "virtio-i2c", "driver": "Patchbay i2c-virtio", "mutator": "irq_storm",
+                                                 "seed": 3, "hang": False, "driver_alive": True, "driver_downs": 0,
+                                                 "kernel_alive": True, "degraded_after_recovery": True,
+                                                 "recovered_benign_iter_ok": True},
+            }
+            for name, data in cases.items():
+                (results / name).write_text(json.dumps(data), encoding="utf-8")
+            subprocess.run([sys.executable, str(SCRIPT), "--results", str(results), "--out", str(out)],
+                           check=True, capture_output=True, text=True)
+            report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+        s = report["summary"]
+        self.assertEqual(s["forced_restarts"], 2)
+        self.assertEqual(s["median_forced_restart_ms"], 200)
+        self.assertEqual(s["degraded_cases"], 1)
+        self.assertEqual(s["recovered_pct"], 100.0)
+        kinds = sorted(f["kind"] for f in report["findings"])
+        self.assertIn("degraded_after_recovery", kinds)
+        forced = [f for f in report["findings"] if f["kind"] == "needed_forced_restart"]
+        self.assertEqual([(f["id"], f["count"]) for f in forced], [("redacted", 2)])
+        self.assertEqual(len(report["cases"]), 1)  # devb-virtio fault rows removed in public mode
+        # public mode hides the devb-virtio cases' mutator names
+        self.assertNotIn("irq_none", json.dumps(report))

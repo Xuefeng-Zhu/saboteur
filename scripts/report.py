@@ -21,9 +21,10 @@ REPLAY_SCRIPTS = {
 # Drivers shipped by QNX. Until a finding against one is triaged (and disclosed to QNX if it is a bug), the
 # default public report shows only its category; --private writes the full detail to private/report/.
 QNX_SUPPLIED = {"devb-virtio"}
-REDACTED_FIELDS = ("mutator", "seed", "replay", "raw", "notes")
+REDACTED_FIELDS = ("mutator", "seed", "replay", "raw", "notes", "replay_of")
 MEASUREMENTS = (
     "silent_corruptions", "io_errors", "kernel_alive", "restart_ms_samples",
+    "forced_restart_ms", "degraded_after_recovery", "needed_reboot",
 )
 SUMMARY_COLUMNS = {
     "cases_run": "Cases run",
@@ -36,9 +37,15 @@ SUMMARY_COLUMNS = {
     "kernel_known": "Kernel outcomes measured",
     "median_restart_ms": "Median restart (ms)",
     "restart_samples": "Restart samples",
+    "recovered_pct": "Recovered after fault (%)",
+    "recovered_known": "Recovery outcomes measured",
+    "forced_restarts": "Harness-forced driver restarts",
+    "median_forced_restart_ms": "Median forced restart (ms, host clock)",
+    "degraded_cases": "Degraded after recovery",
+    "reboots_needed": "Cold reboots needed",
 }
 FINDING_COLUMNS = {
-    "id": "Case", "kind": "Finding", "device": "Device",
+    "id": "Case", "kind": "Finding", "count": "Cases", "device": "Device",
     "mutator": "Mutator", "seed": "Seed", "replay": "Replay command",
 }
 CASE_COLUMNS = {
@@ -131,6 +138,8 @@ def summarize(cases):
                    if case["silent_corruptions"] is not None]
     kernel = [case["kernel_alive"] for case in sessions if case["kernel_alive"] is not None]
     samples = [sample for case in sessions for sample in case["restart_ms_samples"] or []]
+    recovered = [case["recovered"] for case in sessions if case["recovered"] is not None]
+    forced = [case["forced_restart_ms"] for case in sessions if case.get("forced_restart_ms") is not None]
     return {
         "cases_run": len(sessions),
         "fault_cases": sum(not case["is_control"] for case in sessions),
@@ -142,6 +151,12 @@ def summarize(cases):
         "kernel_known": len(kernel),
         "median_restart_ms": median(samples) if samples else None,
         "restart_samples": len(samples),
+        "recovered_pct": (round(100 * sum(r for r in recovered) / len(recovered), 1) if recovered else None),
+        "recovered_known": len(recovered),
+        "forced_restarts": len(forced),
+        "median_forced_restart_ms": median(forced) if forced else None,
+        "degraded_cases": sum(case.get("degraded_after_recovery") is True for case in sessions),
+        "reboots_needed": sum(case.get("needed_reboot") is True for case in sessions),
     }
 
 
@@ -154,10 +169,12 @@ def collect_findings(cases):
             "crash": case["crashed"],
             "hang": case["hung"],
             "silent_corruption": (case["silent_corruptions"] or 0) > 0,
+            "needed_forced_restart": case.get("forced_restart_ms") is not None or case.get("needed_reboot") is True,
+            "degraded_after_recovery": case.get("degraded_after_recovery") is True,
         }
         for kind, occurred in outcomes.items():
             if occurred:
-                yield {"kind": kind, **{field: case[field] for field in fields}}
+                yield {"kind": kind, "count": 1, **{field: case[field] for field in fields}}
 
 
 def display(value):
@@ -233,24 +250,22 @@ footer {{ margin-top: 2rem; }}
 
 
 def redact(report):
-    """Public mode: fault cases against QNX-supplied drivers keep only their category and counts."""
-    hidden = set()
-    for case in report["cases"]:
-        # conservative: every fault case against a QNX-supplied driver (free-text notes can describe a stall
-        # that the structured fields do not record)
-        if case.get("driver") in QNX_SUPPLIED and not case["is_control"]:
-            hidden.add(case["id"])
-            for field in REDACTED_FIELDS:
-                case[field] = [] if field == "raw" else None
-            case["id"] = "redacted"
-            case["redacted"] = True
-    for f in report["findings"]:
-        if f["id"] in hidden:
-            for field in ("id", "mutator", "seed", "replay"):
-                f[field] = "redacted"
-            f["replay_generated"] = False
-    report["redaction"] = (f"{len(hidden)} case(s) against QNX-supplied drivers show category only; "
-                           "details are kept privately pending triage") if hidden else None
+    """Public mode: fault cases against QNX-supplied drivers are removed from the case and finding lists and
+    replaced by per-device category counts (the summary tiles keep their totals). Row order, seeds and
+    mutator names would otherwise identify the cases."""
+    from collections import Counter
+    hidden = [c for c in report["cases"] if c.get("driver") in QNX_SUPPLIED and not c["is_control"]]
+    hidden_ids = {c["id"] for c in hidden}
+    report["cases"] = [c for c in report["cases"] if c["id"] not in hidden_ids]
+    counts = Counter((f["device"], f["kind"]) for f in report["findings"] if f["id"] in hidden_ids)
+    report["findings"] = [f for f in report["findings"] if f["id"] not in hidden_ids]
+    report["findings"] += [{"id": "redacted", "kind": kind, "device": device, "mutator": "redacted",
+                            "seed": "redacted", "replay": "redacted", "replay_generated": False, "count": n}
+                           for (device, kind), n in sorted(counts.items())]
+    report["inputs"] = [i for i in report["inputs"] if not any(i.endswith(f"short-{h}.json") for h in hidden_ids)]
+    report["inputs_redacted"] = len(hidden_ids)
+    report["redaction"] = (f"{len(hidden_ids)} case(s) against QNX-supplied drivers are shown only as category "
+                           "counts; details are kept privately pending triage") if hidden_ids else None
 
 
 def main():

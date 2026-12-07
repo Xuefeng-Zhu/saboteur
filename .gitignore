@@ -1,3 +1,4 @@
 host/target/
 logs/
+guest/sab_workload
 /private/

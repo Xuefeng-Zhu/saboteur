@@ -26,7 +26,8 @@ driver_running()
 
 printf 'SAB SUPERVISOR up t=%s\n' "$(unix_ms)"
 while :; do
-    if ! driver_running; then
+    # two consecutive misses 0.5 s apart: a single pidin miss was seen once while the driver kept running
+    if ! driver_running && { sleep 0.5; ! driver_running; }; then
         down=$(unix_ms)
         printf 'SAB SUPERVISOR driver_down t=%s\n' "$down"
         sh -c "$RELAUNCH" &

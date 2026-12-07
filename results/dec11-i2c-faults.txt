@@ -31,3 +31,13 @@ Findings:
 Raw: results/guest-i2c-<mutator>-s<seed>.log, results/events-i2c-*.jsonl, results/short-i2c-*.json.
 Supervisor kill test (slay -9 i2c-virtio): driver_down -> driver_up restart_ms=1000, pbprobe OK after
 (results/i2c-supervisor-killtest.log). 1000 ms is the supervisor's 1 s clock resolution, not a precise time.
+
+## Harness issue found and fixed (2026-12-07 ~09:20 PST)
+The first session batch left old supervisors running (the kill matched `pidin -f an`, which shows "sh",
+not the script name), so up to 8 supervisors shared /tmp/sup.log. In used_len_zero s3 one of them logged
+a driver_down and tried to start a second i2c-virtio (PCI_ERR_ATTACH_EXCLUSIVE) while the real driver
+kept the same pid: a supervisor false positive, not a crash (kept in results/supervisor-false-positive/).
+Fixes: kill by args (`pidin -f aA`), log supervisors_running, require two consecutive pidin misses, and
+use driver pid before/after as the authoritative crash oracle. All 6 sessions were re-run with exactly
+one supervisor: identical event logs and identical counts to the table above (superseded first batch kept
+in results/superseded-multi-supervisor/).

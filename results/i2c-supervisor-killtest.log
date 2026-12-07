@@ -1,0 +1,6 @@
+SAB SUPERVISOR up t=1796662863000
+SAB SUPERVISOR driver_down t=1796662866000
+SAB SUPERVISOR driver_up t=1796662867000 restart_ms=1000
+     pid name                                                                             
+ 1486872 system/bin/i2c-virtio                                                            
+i2c-read addr=0x50 reg=0x10 rc=EOK data=7424 guest_ms=1

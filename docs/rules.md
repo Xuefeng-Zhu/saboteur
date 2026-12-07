@@ -29,3 +29,12 @@ then reviewed by hand against the cited sections.
 * Feature-bit mutators may be filtered by QEMU before the guest sees them.
 * `wrong_completion` holds one completion then swaps payloads with the next
   request and completes the newer head first (out of order).
+
+## virtio-i2c personality (5.19)
+
+The same mutator engine drives `saboteur --device i2c`. Mapping for the modes measured on Dec 11:
+`hang` -> R6 (device must complete/notify used buffers), `used_id_oob` -> R3, `silent_corrupt` -> R7
+generalised: virtio 1.2 5.19.4 `(verify)` says the device fills the read buffer with the data read from the
+target and sets `status` to `VIRTIO_I2C_MSG_OK` only on success; returning altered bytes with OK breaks it.
+`wrong_completion` (Hold) is blk-only; on i2c it completes normally. Config/capacity mutators do not apply
+(virtio-i2c has no config space used by Patchbay).

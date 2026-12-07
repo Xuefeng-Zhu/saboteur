@@ -1,7 +1,7 @@
 #!/bin/sh
 
 : "${DRIVER:?set DRIVER to the process name}"
-: "${RELAUNCH:?set RELAUNCH to the driver's launch command}"
+: "${RELAUNCH:?set RELAUNCH to the driver launch command}"
 
 unix_ms()
 {

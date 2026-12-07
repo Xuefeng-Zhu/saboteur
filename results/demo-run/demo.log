@@ -1,0 +1,52 @@
+
+== 1/6 build host backend and guest workload
+
+== 2/6 cold boot: backends listen first, then QEMU (TCG) boots QNX 8.0
+/tmp/saboteur-blk.sock
+/tmp/saboteur-ctl.sock
+/tmp/saboteur-i2c-ctl.sock
+/tmp/saboteur-i2c.sock
+vhost-user-blk-pci
+vhost-user-i2c-pci
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+== 3/6 start Patchbay i2c-virtio, supervisor tooling, serial heartbeat
+SETUP_OK
+i2c-write addr=0x50 reg=0x10 rc=EOK data=- guest_ms=2
+i2c-read addr=0x50 reg=0x10 rc=EOK data=42 guest_ms=2
+i2c-read addr=0x28 reg=0x00 rc=EIO data=- guest_ms=1
+
+== 4/6 benign control session
+  mutator=benign, seed=0, mutations_logged=0, io_errors=0, silent_corruptions=0, driver_alive=True, kernel_alive=True, recovered_benign_iter_ok=True
+
+== 5/6 fault cases (seeded, replayable)
+  mutator=used_id_oob, seed=5, mutations_logged=6, io_errors=6, silent_corruptions=0, driver_alive=True, kernel_alive=True, recovered_benign_iter_ok=True
+  mutator=silent_corrupt, seed=42, mutations_logged=4, io_errors=0, silent_corruptions=10, driver_alive=True, kernel_alive=True, recovered_benign_iter_ok=True
+  first corrupt bytes seen by the guest (status was OK):
+    SAB CORRUPT iter=0 blk=6 off=0 exp=99 got=98
+    SAB CORRUPT iter=0 blk=6 off=4 exp=ad got=ac
+    SAB CORRUPT iter=0 blk=6 off=10 exp=af got=ab
+  backend events for the same seed:
+    {"dev":"i2c","req":21,"mutator":"silent_corrupt","seed":42,"detail":{"flips":4}}
+    {"dev":"i2c","req":57,"mutator":"silent_corrupt","seed":42,"detail":{"flips":1}}
+
+== 6/6 report
+{
+  "cases_run": 3,
+  "fault_cases": 2,
+  "crashes": 0,
+  "hangs": 0,
+  "silent_corruption_cases": 1,
+  "silent_corrupt_bytes_total": 10,
+  "kernel_survived_pct": 100.0,
+  "kernel_known": 3,
+  "median_restart_ms": null,
+  "restart_samples": 0,
+  "recovered_pct": 100.0,
+  "recovered_known": 3,
+  "forced_restarts": 0,
+  "median_forced_restart_ms": null,
+  "degraded_cases": 0,
+  "reboots_needed": 0
+}
+open results/demo-run/report/index.html

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saboteur run report</title>
+<style>
+body { font: 1rem/1.5 system-ui, sans-serif; margin: 2rem; color: #17212b; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; }
+dl div { background: #eef3f8; padding: .75rem; }
+dd { margin: .25rem 0 0; font-size: 1.25rem; font-weight: bold; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #ccd5df; padding: .5rem; text-align: left; vertical-align: top; }
+th { background: #eef3f8; }
+code { overflow-wrap: anywhere; }
+footer { margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Saboteur run report</h1>
+<dl><div><dt>Cases run</dt><dd>3</dd></div><div><dt>Fault cases</dt><dd>2</dd></div><div><dt>Crashes</dt><dd>0</dd></div><div><dt>Hangs</dt><dd>0</dd></div><div><dt>Silent corruption cases</dt><dd>1</dd></div><div><dt>Silent corrupt bytes</dt><dd>10</dd></div><div><dt>Kernel survival (%)</dt><dd>100.0</dd></div><div><dt>Kernel outcomes measured</dt><dd>3</dd></div><div><dt>Median restart (ms)</dt><dd>not measured</dd></div><div><dt>Restart samples</dt><dd>0</dd></div><div><dt>Recovered after fault (%)</dt><dd>100.0</dd></div><div><dt>Recovery outcomes measured</dt><dd>3</dd></div><div><dt>Harness-forced driver restarts</dt><dd>0</dd></div><div><dt>Median forced restart (ms, host clock)</dt><dd>not measured</dd></div><div><dt>Degraded after recovery</dt><dd>0</dd></div><div><dt>Cold reboots needed</dt><dd>0</dd></div></dl>
+<h2>By device</h2>
+<div class="table"><table><thead><tr><th scope="col">Device</th><th scope="col">Cases run</th><th scope="col">Fault cases</th><th scope="col">Crashes</th><th scope="col">Hangs</th><th scope="col">Silent corruption cases</th><th scope="col">Silent corrupt bytes</th><th scope="col">Kernel survival (%)</th><th scope="col">Kernel outcomes measured</th><th scope="col">Median restart (ms)</th><th scope="col">Restart samples</th><th scope="col">Recovered after fault (%)</th><th scope="col">Recovery outcomes measured</th><th scope="col">Harness-forced driver restarts</th><th scope="col">Median forced restart (ms, host clock)</th><th scope="col">Degraded after recovery</th><th scope="col">Cold reboots needed</th></tr></thead><tbody><tr><td>virtio-i2c</td><td>3</td><td>2</td><td>0</td><td>0</td><td>1</td><td>10</td><td>100.0</td><td>3</td><td>not measured</td><td>0</td><td>100.0</td><td>3</td><td>0</td><td>not measured</td><td>0</td><td>0</td></tr></tbody></table></div>
+<h2>Findings</h2>
+
+<div class="table"><table><thead><tr><th scope="col">Case</th><th scope="col">Finding</th><th scope="col">Cases</th><th scope="col">Device</th><th scope="col">Mutator</th><th scope="col">Seed</th><th scope="col">Replay command</th></tr></thead><tbody><tr><td>i2c-silent_corrupt-s42</td><td>silent_corruption</td><td>1</td><td>virtio-i2c</td><td>silent_corrupt</td><td>42</td><td><code>scripts/i2c-session.sh silent_corrupt 42 0.2 2</code></td></tr></tbody></table></div>
+<h2>All cases</h2>
+<div class="table"><table><thead><tr><th scope="col">Case</th><th scope="col">Device</th><th scope="col">Driver</th><th scope="col">Mutator</th><th scope="col">Seed</th><th scope="col">Control</th><th scope="col">Crashed</th><th scope="col">Hung</th><th scope="col">Silent corruptions</th><th scope="col">I/O errors</th><th scope="col">Kernel alive</th><th scope="col">Restart samples (ms)</th><th scope="col">Recovered</th><th scope="col">Replay of</th><th scope="col">Replay command</th><th scope="col">Raw logs</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>i2c-benign-s0</td><td>virtio-i2c</td><td>Patchbay i2c-virtio</td><td>benign</td><td>0</td><td>true</td><td>false</td><td>false</td><td>0</td><td>0</td><td>true</td><td>[]</td><td>true</td><td>not measured</td><td><code>scripts/i2c-session.sh benign 0 0 2</code></td><td><a href="../events-i2c-benign-s0.jsonl">../events-i2c-benign-s0.jsonl</a><br><a href="../guest-i2c-benign-s0.log">../guest-i2c-benign-s0.log</a><br><a href="../results/demo-run/guest-i2c-benign-s0.log">../results/demo-run/guest-i2c-benign-s0.log</a><br><a href="../results/demo-run/events-i2c-benign-s0.jsonl">../results/demo-run/events-i2c-benign-s0.jsonl</a></td><td>not measured</td></tr><tr><td>i2c-silent_corrupt-s42</td><td>virtio-i2c</td><td>Patchbay i2c-virtio</td><td>silent_corrupt</td><td>42</td><td>false</td><td>false</td><td>false</td><td>10</td><td>0</td><td>true</td><td>[]</td><td>true</td><td>not measured</td><td><code>scripts/i2c-session.sh silent_corrupt 42 0.2 2</code></td><td><a href="../events-i2c-silent_corrupt-s42.jsonl">../events-i2c-silent_corrupt-s42.jsonl</a><br><a href="../guest-i2c-silent_corrupt-s42.log">../guest-i2c-silent_corrupt-s42.log</a><br><a href="../results/demo-run/guest-i2c-silent_corrupt-s42.log">../results/demo-run/guest-i2c-silent_corrupt-s42.log</a><br><a href="../results/demo-run/events-i2c-silent_corrupt-s42.jsonl">../results/demo-run/events-i2c-silent_corrupt-s42.jsonl</a></td><td>not measured</td></tr><tr><td>i2c-used_id_oob-s5</td><td>virtio-i2c</td><td>Patchbay i2c-virtio</td><td>used_id_oob</td><td>5</td><td>false</td><td>false</td><td>false</td><td>0</td><td>6</td><td>true</td><td>[]</td><td>true</td><td>not measured</td><td><code>scripts/i2c-session.sh used_id_oob 5 0.1 2</code></td><td><a href="../events-i2c-used_id_oob-s5.jsonl">../events-i2c-used_id_oob-s5.jsonl</a><br><a href="../guest-i2c-used_id_oob-s5.log">../guest-i2c-used_id_oob-s5.log</a><br><a href="../results/demo-run/guest-i2c-used_id_oob-s5.log">../results/demo-run/guest-i2c-used_id_oob-s5.log</a><br><a href="../results/demo-run/events-i2c-used_id_oob-s5.jsonl">../results/demo-run/events-i2c-used_id_oob-s5.jsonl</a></td><td>not measured</td></tr></tbody></table></div>
+</main>
+<footer>Every number is read from results/*.json; empty cells were not measured.</footer>
+</body>
+</html>

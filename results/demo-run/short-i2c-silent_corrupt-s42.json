@@ -1,0 +1,5 @@
+{"device":"virtio-i2c","driver":"Patchbay i2c-virtio","mutator":"silent_corrupt","seed":42,"rate":0.2,"iters":2,
+ "workload_rc":0,"hang":false,"heartbeats":1,"iters_ok":0,"iters_bad":2,
+ "silent_corruptions":10,"io_errors":0,"driver_timeout_resets_logged":0,"driver_downs":0,"supervisor_spurious_downs":0,"driver_pid_before":655383,"driver_pid_after":655383,"restart_ms_samples":[],
+ "mutations_logged":4,"p50_ms_fault":0.235,"p50_ms_recovery":0.176,"degraded_after_recovery":false,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
+ "guest_log":"results/demo-run/guest-i2c-silent_corrupt-s42.log","events":"results/demo-run/events-i2c-silent_corrupt-s42.jsonl","replay":"scripts/i2c-session.sh silent_corrupt 42 0.2 2"}

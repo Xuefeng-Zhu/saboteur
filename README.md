@@ -115,7 +115,7 @@ python3 scripts/report.py --results results/longrun --out results/longrun/report
 
 Open `results/longrun/report/index.html` for the HTML report. For an I2C-only report bundle, pass `--glob 'short-i2c-*.json'` to scope the inputs.
 
-Short end-to-end demo: `scripts/demo.sh` (result: TBD). The [codelab](docs/codelab.md) walks through the existing I2C session commands.
+Short end-to-end demo: `scripts/demo.sh [OUTDIR]` (cold-boots QNX 8.0 under TCG, checks Patchbay benign I2C, runs seeded `used_id_oob` and `silent_corrupt` cases, then builds a report). Last run, 2026-12-07: all 6 steps completed; benign control passed, `used_id_oob` seed 5 gave 6 injected faults and 6 EIO, `silent_corrupt` seed 42 gave 10 corrupt bytes with success status, kernel alive and benign I/O recovered in every case. Log and raw files: [results/demo-run/](results/demo-run/demo.log). The [codelab](docs/codelab.md) walks through the existing I2C session commands.
 
 ## Results
 

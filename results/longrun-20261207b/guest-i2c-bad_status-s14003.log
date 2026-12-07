@@ -1,0 +1,33 @@
+SAB HB t=1796671905390 iter=0 blk=0
+SAB IOERR iter=0 blk=0 errno=5 op=write
+SAB IOERR iter=0 blk=3 errno=5 op=write
+SAB IOERR iter=0 blk=4 errno=5 op=read
+SAB IOERR iter=0 blk=7 errno=5 op=write
+SAB IOERR iter=0 blk=8 errno=5 op=read
+SAB IOERR iter=0 blk=9 errno=5 op=write
+SAB IOERR iter=0 blk=12 errno=5 op=write
+SAB IOERR iter=0 blk=13 errno=5 op=read
+SAB ITER bad iter=0 ioerr=8 corrupt=0
+SAB IOERR iter=1 blk=0 errno=5 op=read
+SAB IOERR iter=1 blk=9 errno=5 op=write
+SAB IOERR iter=1 blk=11 errno=5 op=read
+SAB IOERR iter=1 blk=12 errno=5 op=read
+SAB IOERR iter=1 blk=15 errno=5 op=write
+SAB ITER bad iter=1 ioerr=5 corrupt=0
+SAB LAT ops=57 max_ms=0.902 p50_ms=0.313
+SAB DONE iters=2
+=== host: workload_rc=0 wall_s=0.48 mutator=bad_status seed=14003 rate=0.1 iters=2
+=== backend STATS (fault phase): {"dev":"i2c","reqs":82,"naks":0,"mutations":14,"mutator":"bad_status","seed":14003}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=626711
+     pid name                                                                             
+  626711 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1796671903000
+--- i2c-virtio log
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=0.707 p50_ms=0.225
+SAB DONE iters=1

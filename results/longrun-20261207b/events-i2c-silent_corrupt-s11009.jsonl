@@ -1,0 +1,8 @@
+{"dev":"i2c","req":12,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":3}}
+{"dev":"i2c","req":27,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":4}}
+{"dev":"i2c","req":57,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":1}}
+{"dev":"i2c","req":75,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":3}}
+{"dev":"i2c","req":81,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":2}}
+{"dev":"i2c","req":84,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":3}}
+{"dev":"i2c","req":90,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":2}}
+{"dev":"i2c","req":93,"mutator":"silent_corrupt","seed":11009,"detail":{"flips":2}}

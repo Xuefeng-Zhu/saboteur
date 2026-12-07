@@ -1,0 +1,44 @@
+SAB HB t=1796669212837 iter=0 blk=0
+SAB IOERR iter=0 blk=1 errno=5 op=write
+SAB HB t=1796669213851 iter=0 blk=2
+SAB IOERR iter=0 blk=11 errno=5 op=read
+SAB HB t=1796669214870 iter=0 blk=12
+SAB IOERR iter=0 blk=14 errno=5 op=read
+SAB HB t=1796669215888 iter=0 blk=15
+SAB ITER bad iter=0 ioerr=3 corrupt=0
+SAB IOERR iter=1 blk=0 errno=5 op=write
+SAB HB t=1796669216902 iter=1 blk=1
+SAB IOERR iter=1 blk=5 errno=5 op=write
+SAB HB t=1796669217917 iter=1 blk=6
+SAB IOERR iter=1 blk=7 errno=5 op=read
+SAB HB t=1796669218937 iter=1 blk=8
+SAB IOERR iter=1 blk=9 errno=5 op=read
+SAB HB t=1796669219956 iter=1 blk=10
+SAB IOERR iter=1 blk=11 errno=5 op=read
+SAB HB t=1796669220970 iter=1 blk=12
+SAB ITER bad iter=1 ioerr=5 corrupt=0
+SAB LAT ops=61 max_ms=1017.435 p50_ms=0.439
+SAB DONE iters=2
+=== host: workload_rc=0 wall_s=8.56 mutator=hang seed=11001 rate=0.05 iters=2
+=== backend STATS (fault phase): {"dev":"i2c","reqs":90,"naks":0,"mutations":8,"mutator":"hang","seed":11001}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=622615
+     pid name                                                                             
+  622615 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1796669210000
+--- i2c-virtio log
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (1 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (2 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (3 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (4 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (5 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (6 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (7 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (8 so far)
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=1.042 p50_ms=0.354
+SAB DONE iters=1

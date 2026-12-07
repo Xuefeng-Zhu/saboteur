@@ -1,0 +1,2 @@
+{"dev":"i2c","req":40,"mutator":"hang","seed":13001,"detail":{"drop_head":2}}
+{"dev":"i2c","req":80,"mutator":"hang","seed":13001,"detail":{"drop_head":2}}

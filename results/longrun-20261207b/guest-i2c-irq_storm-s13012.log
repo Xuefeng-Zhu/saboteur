@@ -1,0 +1,81 @@
+SAB HB t=1796670793509 iter=0 blk=0
+SAB HB t=1796670794512 iter=0 blk=1
+SAB HB t=1796670795513 iter=0 blk=1
+SAB HB t=1796670796514 iter=0 blk=2
+SAB HB t=1796670797516 iter=0 blk=2
+SAB HB t=1796670798518 iter=0 blk=3
+SAB HB t=1796670799520 iter=0 blk=3
+SAB HB t=1796670800522 iter=0 blk=4
+SAB HB t=1796670801524 iter=0 blk=4
+SAB HB t=1796670802525 iter=0 blk=5
+SAB HB t=1796670803528 iter=0 blk=5
+SAB HB t=1796670804529 iter=0 blk=6
+SAB HB t=1796670805530 iter=0 blk=6
+SAB HB t=1796670806533 iter=0 blk=7
+SAB HB t=1796670807535 iter=0 blk=7
+SAB HB t=1796670808537 iter=0 blk=8
+SAB HB t=1796670809539 iter=0 blk=8
+SAB HB t=1796670810590 iter=0 blk=9
+SAB HB t=1796670811592 iter=0 blk=9
+SAB HB t=1796670812594 iter=0 blk=10
+SAB HB t=1796670813596 iter=0 blk=10
+SAB HB t=1796670814597 iter=0 blk=11
+SAB HB t=1796670815600 iter=0 blk=11
+SAB HB t=1796670816602 iter=0 blk=12
+SAB HB t=1796670817604 iter=0 blk=12
+SAB HB t=1796670818606 iter=0 blk=13
+SAB HB t=1796670819607 iter=0 blk=13
+SAB HB t=1796670820610 iter=0 blk=14
+SAB HB t=1796670821611 iter=0 blk=14
+SAB HB t=1796670822613 iter=0 blk=15
+SAB HB t=1796670823615 iter=0 blk=15
+SAB ITER ok iter=0 crc=5dbed5af
+SAB HB t=1796670824618 iter=1 blk=0
+SAB HB t=1796670825620 iter=1 blk=0
+SAB HB t=1796670826622 iter=1 blk=1
+SAB HB t=1796670827624 iter=1 blk=1
+SAB HB t=1796670828626 iter=1 blk=2
+SAB HB t=1796670829628 iter=1 blk=2
+SAB HB t=1796670830629 iter=1 blk=3
+SAB HB t=1796670831631 iter=1 blk=3
+SAB HB t=1796670832632 iter=1 blk=4
+SAB HB t=1796670833635 iter=1 blk=4
+SAB HB t=1796670834636 iter=1 blk=5
+SAB HB t=1796670835639 iter=1 blk=5
+SAB HB t=1796670836640 iter=1 blk=6
+SAB HB t=1796670837643 iter=1 blk=6
+SAB HB t=1796670838644 iter=1 blk=7
+SAB HB t=1796670839647 iter=1 blk=7
+SAB HB t=1796670840649 iter=1 blk=8
+SAB HB t=1796670841651 iter=1 blk=8
+SAB HB t=1796670842653 iter=1 blk=9
+SAB HB t=1796670843654 iter=1 blk=9
+SAB HB t=1796670844657 iter=1 blk=10
+SAB HB t=1796670845659 iter=1 blk=10
+SAB HB t=1796670846661 iter=1 blk=11
+SAB HB t=1796670847663 iter=1 blk=11
+SAB HB t=1796670848665 iter=1 blk=12
+SAB HB t=1796670849667 iter=1 blk=12
+SAB HB t=1796670850668 iter=1 blk=13
+SAB HB t=1796670851670 iter=1 blk=14
+SAB HB t=1796670852673 iter=1 blk=14
+SAB HB t=1796670853675 iter=1 blk=15
+SAB HB t=1796670854676 iter=1 blk=15
+SAB ITER ok iter=1 crc=f532bb50
+SAB LAT ops=64 max_ms=1050.611 p50_ms=1001.354
+SAB DONE iters=2
+=== host: workload_rc=0 wall_s=62.88 mutator=irq_storm seed=13012 rate=0.2 iters=2
+=== backend STATS (fault phase): {"dev":"i2c","reqs":96,"naks":0,"mutations":18,"mutator":"irq_storm","seed":13012}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=626711
+     pid name                                                                             
+  626711 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1796670791000
+--- i2c-virtio log
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=1015.838 p50_ms=1001.283
+SAB DONE iters=1

@@ -1,0 +1,9 @@
+{"dev":"i2c","req":1,"mutator":"used_len_huge","seed":13005,"detail":{"head":0,"id":0,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":6,"mutator":"used_len_huge","seed":13005,"detail":{"head":0,"id":0,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":11,"mutator":"used_len_huge","seed":13005,"detail":{"head":2,"id":2,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":14,"mutator":"used_len_huge","seed":13005,"detail":{"head":0,"id":0,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":16,"mutator":"used_len_huge","seed":13005,"detail":{"head":2,"id":2,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":19,"mutator":"used_len_huge","seed":13005,"detail":{"head":0,"id":0,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":67,"mutator":"used_len_huge","seed":13005,"detail":{"head":0,"id":0,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":72,"mutator":"used_len_huge","seed":13005,"detail":{"head":0,"id":0,"len":1048576,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":78,"mutator":"used_len_huge","seed":13005,"detail":{"head":0,"id":0,"len":1048576,"idx_delta":0,"status":0}}

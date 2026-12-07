@@ -1,0 +1,74 @@
+# Public long-run log. virtio-i2c (Patchbay) case lines are kept as recorded.
+# virtio-blk (QNX devb-virtio) case lines are collapsed to one category-count line per cycle, placed
+# after that cycle's blk cases; per-case mutator, seed and outcome details are kept privately pending triage.
+2026-12-07 10:46:32 PST longrun start dur=3700s out=results/longrun-20261207b seed0=10000
+2026-12-07 10:46:32 PST COLD BOOT #1 (initial)
+2026-12-07 10:46:49 PST boot ok
+2026-12-07 10:47:03 PST case i2c hang s11001 r0.05: {"mutator": "hang", "seed": 11001, "hang": false, "silent_corruptions": 0, "io_errors": 8, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:47:08 PST case i2c used_id_oob s11002 r0.1: {"mutator": "used_id_oob", "seed": 11002, "hang": false, "silent_corruptions": 0, "io_errors": 9, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:47:13 PST case i2c bad_status s11003 r0.1: {"mutator": "bad_status", "seed": 11003, "hang": false, "silent_corruptions": 0, "io_errors": 8, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:47:19 PST case i2c used_len_zero s11004 r0.1: {"mutator": "used_len_zero", "seed": 11004, "hang": false, "silent_corruptions": 0, "io_errors": 9, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:47:24 PST case i2c used_len_huge s11005 r0.1: {"mutator": "used_len_huge", "seed": 11005, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:47:29 PST case i2c used_idx_fwd s11006 r0.1: {"mutator": "used_idx_fwd", "seed": 11006, "hang": false, "silent_corruptions": 0, "io_errors": 6, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:48:21 PST case i2c used_idx_back s11007 r0.1: {"mutator": "used_idx_back", "seed": 11007, "hang": false, "silent_corruptions": 0, "io_errors": 10, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:48:31 PST case i2c used_id_dup s11008 r0.1: {"mutator": "used_id_dup", "seed": 11008, "hang": false, "silent_corruptions": 0, "io_errors": 12, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:48:36 PST case i2c silent_corrupt s11009 r0.2: {"mutator": "silent_corrupt", "seed": 11009, "hang": false, "silent_corruptions": 19, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:49:12 PST case i2c needs_reset s11010 r0.02: {"mutator": "needs_reset", "seed": 11010, "hang": false, "silent_corruptions": 0, "io_errors": 30, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:49:36 PST case i2c irq_none s11011 r0.2: {"mutator": "irq_none", "seed": 11011, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 10:50:44 PST case i2c irq_storm s11012 r0.2: {"mutator": "irq_storm", "seed": 11012, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:00:34 PST cycle 1 blk (devb-virtio, details private): cases=13 crash=1 hang=4 silent_corruption=1 forced_restart=5 kernel_alive=13/13 recovered=13/13
+2026-12-07 11:00:34 PST cycle 1 done
+2026-12-07 11:00:34 PST COLD BOOT #2 (cycle 2: fresh boot so i2c runs before devb-virtio)
+2026-12-07 11:00:53 PST boot ok
+2026-12-07 11:01:04 PST case i2c hang s12001 r0.05: {"mutator": "hang", "seed": 12001, "hang": false, "silent_corruptions": 0, "io_errors": 5, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:10 PST case i2c used_id_oob s12002 r0.1: {"mutator": "used_id_oob", "seed": 12002, "hang": false, "silent_corruptions": 0, "io_errors": 8, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:15 PST case i2c bad_status s12003 r0.1: {"mutator": "bad_status", "seed": 12003, "hang": false, "silent_corruptions": 0, "io_errors": 9, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:21 PST case i2c used_len_zero s12004 r0.1: {"mutator": "used_len_zero", "seed": 12004, "hang": false, "silent_corruptions": 0, "io_errors": 8, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:27 PST case i2c used_len_huge s12005 r0.1: {"mutator": "used_len_huge", "seed": 12005, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:33 PST case i2c used_idx_fwd s12006 r0.1: {"mutator": "used_idx_fwd", "seed": 12006, "hang": false, "silent_corruptions": 0, "io_errors": 8, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:41 PST case i2c used_idx_back s12007 r0.1: {"mutator": "used_idx_back", "seed": 12007, "hang": false, "silent_corruptions": 0, "io_errors": 5, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:47 PST case i2c used_id_dup s12008 r0.1: {"mutator": "used_id_dup", "seed": 12008, "hang": false, "silent_corruptions": 0, "io_errors": 11, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:53 PST case i2c silent_corrupt s12009 r0.2: {"mutator": "silent_corrupt", "seed": 12009, "hang": false, "silent_corruptions": 13, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:01:58 PST case i2c needs_reset s12010 r0.02: {"mutator": "needs_reset", "seed": 12010, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:02:20 PST case i2c irq_none s12011 r0.2: {"mutator": "irq_none", "seed": 12011, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:02:26 PST case i2c irq_storm s12012 r0.2: {"mutator": "irq_storm", "seed": 12012, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:11:30 PST cycle 2 blk (devb-virtio, details private): cases=13 crash=0 hang=3 silent_corruption=3 forced_restart=3 kernel_alive=13/13 recovered=13/13
+2026-12-07 11:11:30 PST cycle 2 done
+2026-12-07 11:11:30 PST COLD BOOT #3 (cycle 3: fresh boot so i2c runs before devb-virtio)
+2026-12-07 11:11:46 PST boot ok
+2026-12-07 11:11:54 PST case i2c hang s13001 r0.05: {"mutator": "hang", "seed": 13001, "hang": false, "silent_corruptions": 0, "io_errors": 2, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:11:59 PST case i2c used_id_oob s13002 r0.1: {"mutator": "used_id_oob", "seed": 13002, "hang": false, "silent_corruptions": 0, "io_errors": 7, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:04 PST case i2c bad_status s13003 r0.1: {"mutator": "bad_status", "seed": 13003, "hang": false, "silent_corruptions": 0, "io_errors": 7, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:09 PST case i2c used_len_zero s13004 r0.1: {"mutator": "used_len_zero", "seed": 13004, "hang": false, "silent_corruptions": 0, "io_errors": 6, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:14 PST case i2c used_len_huge s13005 r0.1: {"mutator": "used_len_huge", "seed": 13005, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:19 PST case i2c used_idx_fwd s13006 r0.1: {"mutator": "used_idx_fwd", "seed": 13006, "hang": false, "silent_corruptions": 0, "io_errors": 3, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:25 PST case i2c used_idx_back s13007 r0.1: {"mutator": "used_idx_back", "seed": 13007, "hang": false, "silent_corruptions": 0, "io_errors": 7, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:30 PST case i2c used_id_dup s13008 r0.1: {"mutator": "used_id_dup", "seed": 13008, "hang": false, "silent_corruptions": 0, "io_errors": 12, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:35 PST case i2c silent_corrupt s13009 r0.2: {"mutator": "silent_corrupt", "seed": 13009, "hang": false, "silent_corruptions": 22, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:12:53 PST case i2c needs_reset s13010 r0.02: {"mutator": "needs_reset", "seed": 13010, "hang": false, "silent_corruptions": 0, "io_errors": 12, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:13:09 PST case i2c irq_none s13011 r0.2: {"mutator": "irq_none", "seed": 13011, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:14:49 PST case i2c irq_storm s13012 r0.2: {"mutator": "irq_storm", "seed": 13012, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:31:08 PST cycle 3 blk (devb-virtio, details private): cases=13 crash=1 hang=7 silent_corruption=2 forced_restart=8 kernel_alive=13/13 recovered=13/13
+2026-12-07 11:31:08 PST cycle 3 done
+2026-12-07 11:31:08 PST COLD BOOT #4 (cycle 4: fresh boot so i2c runs before devb-virtio)
+2026-12-07 11:31:26 PST boot ok
+2026-12-07 11:31:36 PST case i2c hang s14001 r0.05: {"mutator": "hang", "seed": 14001, "hang": false, "silent_corruptions": 0, "io_errors": 5, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:31:42 PST case i2c used_id_oob s14002 r0.1: {"mutator": "used_id_oob", "seed": 14002, "hang": false, "silent_corruptions": 0, "io_errors": 10, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:31:47 PST case i2c bad_status s14003 r0.1: {"mutator": "bad_status", "seed": 14003, "hang": false, "silent_corruptions": 0, "io_errors": 13, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:31:52 PST case i2c used_len_zero s14004 r0.1: {"mutator": "used_len_zero", "seed": 14004, "hang": false, "silent_corruptions": 0, "io_errors": 5, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:31:57 PST case i2c used_len_huge s14005 r0.1: {"mutator": "used_len_huge", "seed": 14005, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:32:02 PST case i2c used_idx_fwd s14006 r0.1: {"mutator": "used_idx_fwd", "seed": 14006, "hang": false, "silent_corruptions": 0, "io_errors": 6, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:32:07 PST case i2c used_idx_back s14007 r0.1: {"mutator": "used_idx_back", "seed": 14007, "hang": false, "silent_corruptions": 0, "io_errors": 6, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:32:13 PST case i2c used_id_dup s14008 r0.1: {"mutator": "used_id_dup", "seed": 14008, "hang": false, "silent_corruptions": 0, "io_errors": 9, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:32:18 PST case i2c silent_corrupt s14009 r0.2: {"mutator": "silent_corrupt", "seed": 14009, "hang": false, "silent_corruptions": 24, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:32:52 PST case i2c needs_reset s14010 r0.02: {"mutator": "needs_reset", "seed": 14010, "hang": false, "silent_corruptions": 0, "io_errors": 28, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:33:17 PST case i2c irq_none s14011 r0.2: {"mutator": "irq_none", "seed": 14011, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:34:54 PST case i2c irq_storm s14012 r0.2: {"mutator": "irq_storm", "seed": 14012, "hang": false, "silent_corruptions": 0, "io_errors": 0, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:42:55 PST cycle 4 blk (devb-virtio, details private): cases=13 crash=1 hang=3 silent_corruption=0 forced_restart=4 kernel_alive=13/13 recovered=13/13
+2026-12-07 11:42:55 PST cycle 4 done
+2026-12-07 11:42:55 PST COLD BOOT #5 (cycle 5: fresh boot so i2c runs before devb-virtio)
+2026-12-07 11:43:11 PST boot ok
+2026-12-07 11:49:36 PST HOST FREEZE gap=377s
+2026-12-07 11:49:38 PST case i2c hang s15001 r0.05: {"mutator": "hang", "seed": 15001, "hang": true, "silent_corruptions": 0, "io_errors": 7, "driver_alive": true, "recovered_benign_iter_ok": true, "kernel_alive": true}
+2026-12-07 11:49:38 PST cycle 5 done
+2026-12-07 11:49:38 PST longrun end elapsed=3769s cycles=5 reboots=5

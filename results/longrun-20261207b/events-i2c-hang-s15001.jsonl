@@ -1,0 +1,8 @@
+{"dev":"i2c","req":7,"mutator":"hang","seed":15001,"detail":{"drop_head":0}}
+{"dev":"i2c","req":31,"mutator":"hang","seed":15001,"detail":{"drop_head":0}}
+{"dev":"i2c","req":33,"mutator":"hang","seed":15001,"detail":{"drop_head":0}}
+{"dev":"i2c","req":35,"mutator":"hang","seed":15001,"detail":{"drop_head":0}}
+{"dev":"i2c","req":48,"mutator":"hang","seed":15001,"detail":{"drop_head":0}}
+{"dev":"i2c","req":65,"mutator":"hang","seed":15001,"detail":{"drop_head":2}}
+{"dev":"i2c","req":81,"mutator":"hang","seed":15001,"detail":{"drop_head":2}}
+{"dev":"i2c","req":83,"mutator":"hang","seed":15001,"detail":{"drop_head":0}}

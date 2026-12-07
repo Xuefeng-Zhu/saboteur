@@ -1,0 +1,42 @@
+SAB HB t=1796670753717 iter=0 blk=0
+SAB CORRUPT iter=0 blk=3 off=7 exp=03 got=23
+SAB CORRUPT iter=0 blk=3 off=10 exp=25 got=67
+SAB CORRUPT iter=0 blk=3 off=11 exp=d8 got=f8
+SAB CORRUPT iter=0 blk=3 off=12 exp=3e got=1e
+SAB CORRUPT iter=0 blk=4 off=1 exp=f2 got=f0
+SAB CORRUPT iter=0 blk=4 off=3 exp=95 got=b5
+SAB CORRUPT iter=0 blk=4 off=7 exp=42 got=43
+SAB CORRUPT iter=0 blk=4 off=10 exp=43 got=03
+SAB ITER bad iter=0 ioerr=0 corrupt=8
+SAB CORRUPT iter=1 blk=2 off=1 exp=b7 got=b3
+SAB CORRUPT iter=1 blk=2 off=4 exp=91 got=81
+SAB CORRUPT iter=1 blk=2 off=6 exp=81 got=01
+SAB CORRUPT iter=1 blk=2 off=8 exp=77 got=f7
+SAB CORRUPT iter=1 blk=2 off=12 exp=85 got=8d
+SAB CORRUPT iter=1 blk=2 off=14 exp=64 got=61
+SAB CORRUPT iter=1 blk=7 off=4 exp=59 got=d9
+SAB CORRUPT iter=1 blk=7 off=6 exp=33 got=23
+SAB CORRUPT iter=1 blk=7 off=7 exp=5c got=1c
+SAB CORRUPT iter=1 blk=8 off=1 exp=2b got=bb
+SAB CORRUPT iter=1 blk=8 off=8 exp=42 got=12
+SAB CORRUPT iter=1 blk=8 off=10 exp=49 got=c9
+SAB CORRUPT iter=1 blk=8 off=12 exp=7e got=5f
+SAB CORRUPT iter=1 blk=8 off=13 exp=a1 got=21
+SAB ITER bad iter=1 ioerr=0 corrupt=14
+SAB LAT ops=64 max_ms=0.842 p50_ms=0.254
+SAB DONE iters=2
+=== host: workload_rc=0 wall_s=0.47 mutator=silent_corrupt seed=13009 rate=0.2 iters=2
+=== backend STATS (fault phase): {"dev":"i2c","reqs":96,"naks":0,"mutations":5,"mutator":"silent_corrupt","seed":13009}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=626711
+     pid name                                                                             
+  626711 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1796670751000
+--- i2c-virtio log
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=1.212 p50_ms=0.218
+SAB DONE iters=1

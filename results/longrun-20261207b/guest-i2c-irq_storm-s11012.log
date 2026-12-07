@@ -1,0 +1,50 @@
+SAB HB t=1796669379626 iter=0 blk=0
+SAB ITER ok iter=0 crc=36b3c979
+SAB HB t=1796669380639 iter=1 blk=1
+SAB HB t=1796669381641 iter=1 blk=1
+SAB HB t=1796669382643 iter=1 blk=2
+SAB HB t=1796669383644 iter=1 blk=2
+SAB HB t=1796669384645 iter=1 blk=3
+SAB HB t=1796669385646 iter=1 blk=3
+SAB HB t=1796669386648 iter=1 blk=4
+SAB HB t=1796669387650 iter=1 blk=4
+SAB HB t=1796669388651 iter=1 blk=5
+SAB HB t=1796669389653 iter=1 blk=5
+SAB HB t=1796669390655 iter=1 blk=6
+SAB HB t=1796669391657 iter=1 blk=6
+SAB HB t=1796669392659 iter=1 blk=7
+SAB HB t=1796669393661 iter=1 blk=7
+SAB HB t=1796669394663 iter=1 blk=8
+SAB HB t=1796669395664 iter=1 blk=8
+SAB HB t=1796669396666 iter=1 blk=9
+SAB HB t=1796669397668 iter=1 blk=9
+SAB HB t=1796669398670 iter=1 blk=10
+SAB HB t=1796669399671 iter=1 blk=10
+SAB HB t=1796669400673 iter=1 blk=11
+SAB HB t=1796669401675 iter=1 blk=11
+SAB HB t=1796669402677 iter=1 blk=12
+SAB HB t=1796669403678 iter=1 blk=12
+SAB HB t=1796669404679 iter=1 blk=13
+SAB HB t=1796669405681 iter=1 blk=13
+SAB HB t=1796669406683 iter=1 blk=14
+SAB HB t=1796669407685 iter=1 blk=14
+SAB HB t=1796669408687 iter=1 blk=15
+SAB HB t=1796669409689 iter=1 blk=15
+SAB ITER ok iter=1 crc=53b677cf
+SAB LAT ops=64 max_ms=1001.886 p50_ms=0.619
+SAB DONE iters=2
+=== host: workload_rc=0 wall_s=31.46 mutator=irq_storm seed=11012 rate=0.2 iters=2
+=== backend STATS (fault phase): {"dev":"i2c","reqs":96,"naks":0,"mutations":17,"mutator":"irq_storm","seed":11012}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=622615
+     pid name                                                                             
+  622615 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1796669377000
+--- i2c-virtio log
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=1001.817 p50_ms=1001.323
+SAB DONE iters=1

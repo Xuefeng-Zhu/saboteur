@@ -1,0 +1,103 @@
+SAB HB t=1796671942010 iter=0 blk=0
+SAB IOERR iter=0 blk=4 errno=5 op=read
+SAB HB t=1796671943049 iter=0 blk=5
+SAB IOERR iter=0 blk=5 errno=5 op=write
+SAB HB t=1796671944060 iter=0 blk=6
+SAB IOERR iter=0 blk=6 errno=5 op=write
+SAB HB t=1796671945073 iter=0 blk=7
+SAB IOERR iter=0 blk=7 errno=5 op=write
+SAB HB t=1796671946084 iter=0 blk=8
+SAB IOERR iter=0 blk=8 errno=5 op=write
+SAB HB t=1796671947100 iter=0 blk=9
+SAB IOERR iter=0 blk=9 errno=5 op=write
+SAB HB t=1796671948111 iter=0 blk=10
+SAB IOERR iter=0 blk=10 errno=5 op=write
+SAB HB t=1796671949122 iter=0 blk=11
+SAB IOERR iter=0 blk=11 errno=5 op=write
+SAB HB t=1796671950134 iter=0 blk=12
+SAB IOERR iter=0 blk=12 errno=5 op=write
+SAB HB t=1796671951160 iter=0 blk=13
+SAB IOERR iter=0 blk=13 errno=5 op=write
+SAB HB t=1796671952174 iter=0 blk=14
+SAB IOERR iter=0 blk=14 errno=5 op=write
+SAB HB t=1796671953185 iter=0 blk=15
+SAB IOERR iter=0 blk=15 errno=5 op=write
+SAB ITER bad iter=0 ioerr=12 corrupt=0
+SAB HB t=1796671954198 iter=1 blk=0
+SAB IOERR iter=1 blk=0 errno=5 op=write
+SAB HB t=1796671955217 iter=1 blk=1
+SAB IOERR iter=1 blk=1 errno=5 op=write
+SAB HB t=1796671956231 iter=1 blk=2
+SAB IOERR iter=1 blk=2 errno=5 op=write
+SAB HB t=1796671957242 iter=1 blk=3
+SAB IOERR iter=1 blk=3 errno=5 op=write
+SAB HB t=1796671958253 iter=1 blk=4
+SAB IOERR iter=1 blk=4 errno=5 op=write
+SAB HB t=1796671959265 iter=1 blk=5
+SAB IOERR iter=1 blk=5 errno=5 op=write
+SAB HB t=1796671960276 iter=1 blk=6
+SAB IOERR iter=1 blk=6 errno=5 op=write
+SAB HB t=1796671961288 iter=1 blk=7
+SAB IOERR iter=1 blk=7 errno=5 op=write
+SAB HB t=1796671962299 iter=1 blk=8
+SAB IOERR iter=1 blk=8 errno=5 op=write
+SAB HB t=1796671963310 iter=1 blk=9
+SAB IOERR iter=1 blk=9 errno=5 op=write
+SAB HB t=1796671964324 iter=1 blk=10
+SAB IOERR iter=1 blk=10 errno=5 op=write
+SAB HB t=1796671965334 iter=1 blk=11
+SAB IOERR iter=1 blk=11 errno=5 op=write
+SAB HB t=1796671966346 iter=1 blk=12
+SAB IOERR iter=1 blk=12 errno=5 op=write
+SAB HB t=1796671967361 iter=1 blk=13
+SAB IOERR iter=1 blk=13 errno=5 op=write
+SAB HB t=1796671968371 iter=1 blk=14
+SAB IOERR iter=1 blk=14 errno=5 op=write
+SAB HB t=1796671969386 iter=1 blk=15
+SAB IOERR iter=1 blk=15 errno=5 op=write
+SAB ITER bad iter=1 ioerr=16 corrupt=0
+SAB LAT ops=37 max_ms=1034.549 p50_ms=1009.664
+SAB DONE iters=2
+=== host: workload_rc=0 wall_s=28.79 mutator=needs_reset seed=14010 rate=0.02 iters=2
+=== backend STATS (fault phase): {"dev":"i2c","reqs":42,"naks":0,"mutations":29,"mutator":"needs_reset","seed":14010}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=626711
+     pid name                                                                             
+  626711 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1796671940000
+--- i2c-virtio log
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (37 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (38 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (39 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (40 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (41 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (42 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (43 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (44 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (45 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (46 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (47 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (48 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (49 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (50 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (51 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (52 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (53 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (54 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (55 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (56 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (57 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (58 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (59 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (60 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (61 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (62 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (63 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (64 so far)
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=0.651 p50_ms=0.180
+SAB DONE iters=1

@@ -1,0 +1,12 @@
+{"dev":"i2c","req":61,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET emulated: dropping all further completions"}
+{"dev":"i2c","req":62,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":63,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":64,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":65,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":66,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":67,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":68,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":69,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":70,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":71,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}
+{"dev":"i2c","req":72,"mutator":"needs_reset","seed":13010,"detail":"NEEDS_RESET continuing drop"}

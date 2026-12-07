@@ -1,0 +1,12 @@
+{"dev":"i2c","req":4,"mutator":"used_id_dup","seed":12008,"detail":{"head":0,"id":0,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":15,"mutator":"used_id_dup","seed":12008,"detail":{"head":2,"id":2,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":25,"mutator":"used_id_dup","seed":12008,"detail":{"head":2,"id":2,"len":17,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":29,"mutator":"used_id_dup","seed":12008,"detail":{"head":2,"id":2,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":32,"mutator":"used_id_dup","seed":12008,"detail":{"head":2,"id":2,"len":17,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":37,"mutator":"used_id_dup","seed":12008,"detail":{"head":2,"id":2,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":49,"mutator":"used_id_dup","seed":12008,"detail":{"head":2,"id":2,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":51,"mutator":"used_id_dup","seed":12008,"detail":{"head":0,"id":0,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":62,"mutator":"used_id_dup","seed":12008,"detail":{"head":2,"id":2,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":63,"mutator":"used_id_dup","seed":12008,"detail":{"head":0,"id":0,"len":17,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":82,"mutator":"used_id_dup","seed":12008,"detail":{"head":0,"id":0,"len":1,"idx_delta":0,"status":0}}
+{"dev":"i2c","req":84,"mutator":"used_id_dup","seed":12008,"detail":{"head":0,"id":0,"len":1,"idx_delta":0,"status":0}}

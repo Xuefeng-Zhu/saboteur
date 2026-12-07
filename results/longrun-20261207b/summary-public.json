@@ -1,0 +1,18 @@
+{
+  "cases_run": 101,
+  "fault_cases": 101,
+  "crashes": 3,
+  "hangs": 18,
+  "silent_corruption_cases": 10,
+  "silent_corrupt_bytes_total": 702,
+  "kernel_survived_pct": 100.0,
+  "kernel_known": 101,
+  "median_restart_ms": null,
+  "restart_samples": 0,
+  "recovered_pct": 100.0,
+  "recovered_known": 101,
+  "forced_restarts": 20,
+  "median_forced_restart_ms": 1396.5,
+  "degraded_cases": 4,
+  "reboots_needed": 0
+}

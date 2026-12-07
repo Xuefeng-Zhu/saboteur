@@ -1,0 +1,39 @@
+SAB HB t=1796672594359 iter=0 blk=0
+SAB IOERR iter=0 blk=2 errno=5 op=write
+SAB HB t=1796672595376 iter=0 blk=3
+SAB IOERR iter=0 blk=10 errno=5 op=read
+SAB HB t=1796672596392 iter=0 blk=11
+SAB IOERR iter=0 blk=11 errno=5 op=read
+SAB HB t=1796672597409 iter=0 blk=12
+SAB IOERR iter=0 blk=12 errno=5 op=write
+SAB HB t=1796672598426 iter=0 blk=13
+SAB ITER bad iter=0 ioerr=4 corrupt=0
+SAB IOERR iter=1 blk=1 errno=5 op=write
+SAB HB t=1796672599452 iter=1 blk=2
+SAB IOERR iter=1 blk=7 errno=5 op=read
+SAB HB t=1796672600467 iter=1 blk=8
+SAB IOERR iter=1 blk=12 errno=5 op=read
+SAB HB t=1796672601482 iter=1 blk=13
+=== host: workload_rc=124 wall_s=382.0 mutator=hang seed=15001 rate=0.05 iters=2
+=== backend STATS (fault phase): {"dev":"i2c","reqs":84,"naks":0,"mutations":8,"mutator":"hang","seed":15001}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=622616
+     pid name                                                                             
+  622616 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1796672592000
+--- i2c-virtio log
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (1 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (2 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (3 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (4 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (5 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (6 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (7 so far)
+i2c-virtio: timeout for slave 0x50: no answer in 1000 ms, device reset (8 so far)
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=0.943 p50_ms=0.242
+SAB DONE iters=1

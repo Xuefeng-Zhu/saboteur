@@ -17,6 +17,10 @@ summarize(){
   hb=$(grep -c 'SAB HB' <<<"$F"); ok=$(grep -c 'SAB ITER ok' <<<"$F"); bad=$(grep -c 'SAB ITER bad' <<<"$F")
   cor=$(grep -c 'SAB CORRUPT' <<<"$F"); ioe=$(grep -c 'SAB IOERR' <<<"$F")
   down=$(grep -c 'driver_down' "$out"); rs=$(sed -n 's/.*restart_ms=\([0-9]*\).*/\1/p' "$out" | paste -sd, -)
+  # authoritative crash oracle: the driver pid before vs after the fault phase
+  local pb pa spur=0; pb=$(sed -n 's/^driver_pid_before=\([0-9]*\).*/\1/p' "$out")
+  pa=$(sed -n '/^driver_pid_before=/,/^--- supervisor/p' "$out" | awk '$2 ~ /i2c-virtio$/ {print $1; exit}')
+  if [ -n "$pb" ] && [ "$pb" = "$pa" ] && [ "$down" -gt 0 ]; then spur=$down; down=0; rs=""; fi
   resets=$(grep -c 'device reset (' "$out")
   rec=$(sed -n '/recovery check/,$p' "$out" | grep -c 'SAB ITER ok')
   alive=$(grep -q 'QNX saboteur 8.0.0' "$out" && echo true || echo false)
@@ -25,7 +29,7 @@ summarize(){
   cat <<J
 {"device":"virtio-i2c","driver":"Patchbay i2c-virtio","mutator":"$3","seed":$4,"rate":$5,"iters":$6,
  "workload_rc":${rc:-null},"hang":$([ "${rc:-0}" = 124 ] && echo true || echo false),"heartbeats":$hb,"iters_ok":$ok,"iters_bad":$bad,
- "silent_corruptions":$cor,"io_errors":$ioe,"driver_timeout_resets_logged":$resets,"driver_downs":$down,"restart_ms_samples":[$rs],
+ "silent_corruptions":$cor,"io_errors":$ioe,"driver_timeout_resets_logged":$resets,"driver_downs":$down,"supervisor_spurious_downs":$spur,"driver_pid_before":${pb:-null},"driver_pid_after":${pa:-null},"restart_ms_samples":[$rs],
  "mutations_logged":$muts,"kernel_alive":$alive,"driver_alive":$drv,"recovered_benign_iter_ok":$([ $rec -ge 1 ] && echo true || echo false),
  "guest_log":"$out","events":"$ev","replay":"scripts/i2c-session.sh $3 $4 $5 $6"}
 J
@@ -35,7 +39,7 @@ evstart=$(wc -l < $EVLOG 2>/dev/null || echo 0)
 ctl "SET benign 0 0 0" >/dev/null
 # make sure the driver runs, start the supervisor fresh
 sshg 'pidin -p i2c-virtio >/dev/null 2>&1 || (i2c-virtio -t 1000 -v --u 1 </dev/null >>/tmp/i2cv.log 2>&1 &); waitfor /dev/i2c1 5;
-  for p in $(pidin -f an | awk "/sab_driver_supervisor/{print \$1}"); do kill $p; done; : > /tmp/i2cv.log
+  for p in $(pidin -f aA | awk "/sab_driver_supervisor/ && !/awk/{print \$1}"); do kill $p; done; sleep 1; : > /tmp/i2cv.log
   DRIVER=i2c-virtio RELAUNCH="i2c-virtio -t 1000 -v --u 1 </dev/null >>/tmp/i2cv.log 2>&1" WAITPATH=/dev/i2c1 \
   nohup /tmp/sab_driver_supervisor.sh >/tmp/sup.log 2>&1 &
   sleep 1; pidin -p i2c-virtio -f an' > /dev/null
@@ -51,7 +55,7 @@ ctl "SET benign 0 0 0" >/dev/null
   echo "=== host: workload_rc=$rc wall_s=$(python3 -c "print(round($t1-$t0,2))") mutator=$M seed=$S rate=$R iters=$ITERS"
   echo "=== backend STATS (fault phase): $STATS"
   echo "=== guest after fault phase:"
-  sshg "uname -a; echo driver_pid_before=$PID0; pidin -p i2c-virtio -f an || echo DRIVER_DEAD; echo '--- supervisor'; cat /tmp/sup.log; echo '--- i2c-virtio log'; cat /tmp/i2cv.log"
+  sshg "uname -a; echo supervisors_running=\$(pidin -f aA | grep -c [s]ab_driver_supervisor); echo driver_pid_before=$PID0; pidin -p i2c-virtio -f an || echo DRIVER_DEAD; echo '--- supervisor'; cat /tmp/sup.log; echo '--- i2c-virtio log'; cat /tmp/i2cv.log"
   echo "=== recovery check (benign, 1 iter):"
   sshg "/tmp/sab_i2c_workload --iters 1 --blocks 16 --seed 1000 --hb-ms 500" | grep -v 'SAB HB'
 } >> "$OUT" 2>&1

@@ -1,0 +1,5 @@
+{"device":"virtio-i2c","driver":"Patchbay i2c-virtio","mutator":"benign","seed":0,"rate":0,"iters":3,
+ "workload_rc":0,"hang":false,"heartbeats":1,"iters_ok":3,"iters_bad":0,
+ "silent_corruptions":0,"io_errors":0,"driver_timeout_resets_logged":0,"driver_downs":0,"supervisor_spurious_downs":0,"driver_pid_before":602133,"driver_pid_after":602133,"restart_ms_samples":[],
+ "mutations_logged":0,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
+ "guest_log":"results/guest-i2c-benign-s0.log","events":"results/events-i2c-benign-s0.jsonl","replay":"scripts/i2c-session.sh benign 0 0 3"}

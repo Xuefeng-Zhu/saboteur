@@ -1,4 +1,4 @@
-{"dev":"i2c","req":32,"mutator":"hang","seed":99,"detail":{"drop_head":2}}
+{"dev":"i2c","req":32,"mutator":"hang","seed":99,"detail":{"drop_head":0}}
 {"dev":"i2c","req":50,"mutator":"hang","seed":99,"detail":{"drop_head":2}}
 {"dev":"i2c","req":59,"mutator":"hang","seed":99,"detail":{"drop_head":0}}
 {"dev":"i2c","req":68,"mutator":"hang","seed":99,"detail":{"drop_head":0}}

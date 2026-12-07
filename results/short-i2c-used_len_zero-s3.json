@@ -1,5 +1,5 @@
 {"device":"virtio-i2c","driver":"Patchbay i2c-virtio","mutator":"used_len_zero","seed":3,"rate":0.1,"iters":5,
  "workload_rc":0,"hang":false,"heartbeats":1,"iters_ok":0,"iters_bad":5,
- "silent_corruptions":0,"io_errors":19,"driver_timeout_resets_logged":0,"driver_downs":1,"restart_ms_samples":[1000],
+ "silent_corruptions":0,"io_errors":19,"driver_timeout_resets_logged":0,"driver_downs":0,"supervisor_spurious_downs":0,"driver_pid_before":1486872,"driver_pid_after":1486872,"restart_ms_samples":[],
  "mutations_logged":21,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
  "guest_log":"results/guest-i2c-used_len_zero-s3.log","events":"results/events-i2c-used_len_zero-s3.jsonl","replay":"scripts/i2c-session.sh used_len_zero 3 0.1 5"}

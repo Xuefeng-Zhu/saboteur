@@ -1,0 +1,21 @@
+SAB HB t=1796662843491 iter=0 blk=0
+SAB ITER ok iter=0 crc=a8bb2733
+SAB ITER ok iter=1 crc=548d9374
+SAB ITER ok iter=2 crc=67a4bda2
+SAB LAT ops=96 max_ms=0.605 p50_ms=0.209
+SAB DONE iters=3
+scripts/i2c-session.sh: line 29: bc: command not found
+=== host: workload_rc=0 wall_s= mutator=benign seed=0 rate=0 iters=3
+=== backend STATS (fault phase): {"dev":"i2c","reqs":144,"naks":2,"mutations":0,"mutator":"benign","seed":0}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+driver_pid_before=602133
+     pid name                                                                             
+  602133 system/bin/i2c-virtio                                                            
+--- supervisor
+/tmp/sab_driver_supervisor.sh[41]: no closing quote
+--- i2c-virtio log
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=0.678 p50_ms=0.173
+SAB DONE iters=1

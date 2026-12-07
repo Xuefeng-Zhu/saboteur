@@ -1,4 +1,4 @@
-SAB HB t=1796662998603 iter=0 blk=0
+SAB HB t=1796663367514 iter=0 blk=0
 SAB IOERR iter=0 blk=7 errno=5 op=read
 SAB IOERR iter=0 blk=10 errno=5 op=write
 SAB ITER bad iter=0 ioerr=2 corrupt=0
@@ -23,22 +23,20 @@ SAB IOERR iter=4 blk=5 errno=5 op=read
 SAB IOERR iter=4 blk=10 errno=5 op=read
 SAB IOERR iter=4 blk=13 errno=5 op=read
 SAB ITER bad iter=4 ioerr=4 corrupt=0
-SAB LAT ops=156 max_ms=0.908 p50_ms=0.390
+SAB LAT ops=156 max_ms=0.675 p50_ms=0.233
 SAB DONE iters=5
-=== host: workload_rc=0 wall_s=0.7 mutator=used_len_zero seed=3 rate=0.1 iters=5
+=== host: workload_rc=0 wall_s=0.49 mutator=used_len_zero seed=3 rate=0.1 iters=5
 === backend STATS (fault phase): {"dev":"i2c","reqs":232,"naks":2,"mutations":21,"mutator":"used_len_zero","seed":3}
 === guest after fault phase:
 QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
 driver_pid_before=1486872
      pid name                                                                             
  1486872 system/bin/i2c-virtio                                                            
 --- supervisor
-SAB SUPERVISOR up t=1796662996000
-SAB SUPERVISOR driver_down t=1796662998000
-SAB SUPERVISOR driver_up t=1796662999000 restart_ms=1000
+SAB SUPERVISOR up t=1796663365000
 --- i2c-virtio log
-i2c-virtio: pci_device_attach: Device Has Already Been Exclusively Attached [(PCI_ERR_ATTACH_EXCLUSIVE)]
 === recovery check (benign, 1 iter):
 SAB ITER ok iter=0 crc=2256e7f1
-SAB LAT ops=32 max_ms=0.925 p50_ms=0.346
+SAB LAT ops=32 max_ms=1.194 p50_ms=0.432
 SAB DONE iters=1

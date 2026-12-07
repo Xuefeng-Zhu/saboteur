@@ -1,0 +1,3 @@
+# Saboteur additions
+bin/devb-virtio=sbin/devb-virtio
+bin/mkqnx6fs=sbin/mkqnx6fs

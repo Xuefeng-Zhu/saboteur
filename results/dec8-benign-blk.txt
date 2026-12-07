@@ -1,0 +1,22 @@
+# Dec 8 milestone evidence (2026-12-07 08:12:19 PST)
+## QEMU command
+QEMU Command: qemu-system-x86_64 -smp 2 --cpu max -m 1G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=virbr0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:96:bc:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial file:output/qemu.out -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -nographic -object memory-backend-memfd,id=mem0,size=1G,share=on -machine memory-backend=mem0 -chardev socket,id=sab0,path=/tmp/saboteur-blk.sock,reconnect-ms=1000 -device vhost-user-blk-pci,chardev=sab0,num-queues=1
+## guest
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+/dev/hd1
+     pid tid name                         prio STATE          Blocked                     
+  970773   1 system/bin/devb-virtio        10r SIGWAITINFO                                
+/dev/hd1                     64M      6.4M       58M      11%  /sab/           
+Dec 07 16:10:35.315             devb_virtio.593941                 slog    100  (cam-disk.so) (Nov 20 2023 10:08:01)
+Dec 07 16:12:04.749             devb_virtio.970773                 slog*     0  (libcam.so) (Nov 20 2023 10:07:55) bver 7020019
+Dec 07 16:12:04.771             devb_virtio.970773                 slog    100  (cam-disk.so) (Nov 20 2023 10:08:01)
+2527252253 4194304 /tmp/pat
+2527252253 4194304 /sab/pat
+## backend log
+[2026-12-07T16:09:16Z INFO  saboteur] saboteur blk: 64 MiB RAM disk, listening on /tmp/saboteur-blk.sock
+[2026-12-07T16:09:19Z INFO  saboteur::blk] guest acked features 0x140000044
+[2026-12-07T16:09:19Z INFO  saboteur::blk] guest acked features 0x140000044
+[2026-12-07T16:10:36Z INFO  saboteur::blk] guest acked features 0x140000204
+[2026-12-07T16:10:36Z INFO  saboteur::blk] guest acked features 0x140000204
+[2026-12-07T16:12:05Z INFO  saboteur::blk] guest acked features 0x140000204
+[2026-12-07T16:12:05Z INFO  saboteur::blk] guest acked features 0x140000204

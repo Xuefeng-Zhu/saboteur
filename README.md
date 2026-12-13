@@ -14,25 +14,25 @@ The rule table was drafted with an LLM from the Virtio 1.2 device-side requireme
 
 ```text
 MUTATOR              RULE   DESCRIPTION
-benign               -      Serve requests without mutation
-used_idx_fwd         R1     Advance the used index past real completions
-used_idx_back        R1     Move the used index backward
-used_len_huge        R2     Report a length larger than the writable buffer
-used_len_zero        R2     Report a zero used length on a read
-used_id_oob          R3     Report a used ID outside the queue
-used_id_dup          R3     Complete the same descriptor head twice
-bad_status           R7     Return an invalid status byte
-cfg_capacity_zero    R4     Report zero disk capacity
-cfg_capacity_huge    R4     Report an oversized disk capacity
-cfg_capacity_flap    R4     Change disk capacity on config reads
-feat_drop_version1   R5     Omit VIRTIO_F_VERSION_1
-feat_extra_bits      R5     Offer reserved or unknown feature bits
-irq_storm            R6     Signal the used queue repeatedly
-irq_none             R6     Complete without signaling the used queue
-hang                 R6     Drop completions
-silent_corrupt       R7     Flip read-data bits while reporting success
-wrong_completion     R7     Swap two payloads and complete out of order (blk only)
-needs_reset          R8     Emulate NEEDS_RESET by dropping completions
+benign               -      correct RAM-backed disk, no mutation
+used_idx_fwd         R1     jump used ring idx forward past real completions
+used_idx_back        R1     move used ring idx backward
+used_len_huge        R2     report used.len larger than writable buffer
+used_len_zero        R2     report used.len = 0 on a read
+used_id_oob          R3     used element id >= queue size
+used_id_dup          R3     complete the same descriptor head twice
+bad_status           R7     return an invalid/!=OK virtio-blk status byte
+cfg_capacity_zero    R4     config capacity = 0
+cfg_capacity_huge    R4     config capacity = huge (overflow-ish)
+cfg_capacity_flap    R4     config capacity changes on each read
+feat_drop_version1   R5     do not offer VIRTIO_F_VERSION_1
+feat_extra_bits      R5     offer reserved/unknown feature bits
+irq_storm            R6     signal the used queue many times per completion
+irq_none             R6     complete requests but never signal the queue
+hang                 R6     accept requests and never complete them
+silent_corrupt       R7     flip bits in returned read data, status still OK
+wrong_completion     R7     swap payloads between two pending requests; complete out of order
+needs_reset          R8     emulate NEEDS_RESET: stop completing after trigger
 ```
 
 The workload reports progress, I/O errors, and successful reads with mismatched data. The session scripts check driver PIDs and benign I/O after a fault. The long-run kernel oracle requires both an advancing serial heartbeat and an SSH response. The backend writes mutation events as JSON lines. `scripts/report.py` builds HTML and JSON from case summaries. In public mode, findings against QNX-supplied drivers are reported as category counts; details are kept private pending triage.
@@ -122,7 +122,7 @@ Short end-to-end demo: `scripts/demo.sh [OUTDIR]` (cold-boots QNX 8.0 under TCG,
 ### Long run
 
 <!-- LONGRUN-RESULTS -->
-Measured run: `scripts/longrun.sh 3700 results/longrun-20261207b` (QNX 8.0 x86_64 guest on QEMU TCG, started 2026-12-07 10:46:32 PST, ended 11:49:38 PST). Raw logs, case JSON and the public report are in [results/longrun-20261207b/](results/longrun-20261207b/); open `results/longrun-20261207b/report/index.html`.
+Measured run: `scripts/longrun.sh 3700 results/longrun-20261207b` (QNX 8.0 x86_64 guest on QEMU TCG, started 2026-12-07 10:46:32 PST, ended 11:49:38 PST). virtio-i2c raw logs and case JSON, the run log (virtio-blk cases collapsed to per-cycle category counts) and the public report are in [results/longrun-20261207b/](results/longrun-20261207b/); open `results/longrun-20261207b/report/index.html`. The early virtio-blk sessions against `devb-virtio` are summarized as category counts in [results/early-devb-virtio-summary.txt](results/early-devb-virtio-summary.txt); the benign baseline is in [results/dec8-benign-blk.txt](results/dec8-benign-blk.txt).
 
 | Metric | Value |
 |---|---|

@@ -16,17 +16,42 @@ cp "$PUB/longrun.log" "$PRIV/longrun.log"
 for f in "$PUB"/short-*.json "$PUB"/guest-*.log "$PUB"/events-*.jsonl; do
   case $(basename "$f") in *-i2c-*) ;; *) mv "$f" "$PRIV/";; esac
 done
+# Public log: keep i2c lines; collapse devb-virtio (blk) case lines to one category-count line per cycle.
+# Per-case blk outcome lines, even without mutator names, would map to mutators by position, because the
+# blk case order is fixed in scripts/longrun.sh.
 python3 - "$PUB/longrun.log" <<'PY'
 import json,re,sys
-p=sys.argv[1]; out=[]
+from collections import Counter
+p=sys.argv[1]; out=[]; cyc=1; buf=[]
+def flush(cyc):
+    global buf
+    if not buf: return
+    c=Counter(); ts=buf[-1][0]
+    for _,d in buf:
+        c["cases"]+=1
+        c["crash"]+= d.get("driver_alive") is False
+        c["hang"]+= bool(d.get("hang"))
+        c["silent_corruption"]+= (d.get("silent_corruptions") or 0)>0
+        c["forced_restart"]+= d.get("forced_restart_ms") is not None
+        c["kernel_alive"]+= d.get("kernel_alive") is True
+        c["recovered"]+= d.get("recovered_benign_iter_ok") is True
+    out.append(f"{ts} cycle {cyc} blk (devb-virtio, details private): cases={c['cases']} crash={c['crash']} "
+               f"hang={c['hang']} silent_corruption={c['silent_corruption']} forced_restart={c['forced_restart']} "
+               f"kernel_alive={c['kernel_alive']}/{c['cases']} recovered={c['recovered']}/{c['cases']}\n")
+    buf=[]
 for line in open(p):
-    m=re.match(r'(\S+ \S+ \S+) case blk \S+ s\d+ r\S+: (\{.*\})$', line.rstrip())
+    m=re.search(r'COLD BOOT #(\d+)', line)
     if m:
-        d=json.loads(m.group(2)); cats=[k for k,v in (("crash",d.get("driver_alive") is False),("hang",d.get("hang")),
-              ("silent_corruption",(d.get("silent_corruptions") or 0)>0),("forced_restart",d.get("forced_restart_ms") is not None)) if v]
-        out.append(f"{m.group(1)} case blk (devb-virtio, details private): {','.join(cats) or 'no finding'} kernel_alive={d.get('kernel_alive')}\n")
-    else:
-        out.append(re.sub(r'blk [a-z_]+-s\d+', 'blk case', re.sub(r'(before|after) blk \S+ s\d+', r'\1 blk case', line)))
-open(p,'w').writelines(out)
+        flush(cyc); cyc=int(m.group(1))
+    mm=re.match(r'(\S+ \S+ \S+) case blk \S+ s\d+ r\S+: (\{.*\})$', line.rstrip())
+    if mm:
+        buf.append((mm.group(1), json.loads(mm.group(2)))); continue
+    flush(cyc)
+    out.append(re.sub(r'blk [a-z_]+-s\d+', 'blk case', re.sub(r'(before|after) blk \S+ s\d+', r'\1 blk case', line)))
+flush(cyc)
+hdr=("# Public long-run log. virtio-i2c (Patchbay) case lines are kept as recorded.\n"
+     "# virtio-blk (QNX devb-virtio) case lines are collapsed to one category-count line per cycle, placed\n"
+     "# after that cycle's blk cases; per-case mutator, seed and outcome details are kept privately pending triage.\n")
+open(p,'w').write(hdr+''.join(out))
 PY
 ls "$PUB" | head; echo "private: $PRIV"

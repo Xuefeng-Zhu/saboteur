@@ -1,0 +1,22 @@
+# Early virtio-blk sessions against QNX devb-virtio (Dec 8-10 milestones, measured 2026-12-07)
+# Public summary: category counts only. The per-case notes, seeds, replay commands, event logs and
+# guest logs for these sessions are kept privately pending triage.
+
+Benign baseline (Dec 8): the benign vhost-user-blk backend served a 64 MiB RAM disk; devb-virtio
+attached it as /dev/hd1, it was mounted, and a 4 MiB test pattern written through the file system
+read back with a matching checksum. Evidence: results/dec8-benign-blk.txt
+
+Fault sessions (Dec 9-10), virtio-blk against devb-virtio:
+- fault sessions recorded: 4 (plus 1 silent-corruption run served from the guest block cache, see below)
+- driver crashes: 0
+- sessions in which a guest I/O operation stalled or timed out: 3
+- silent corruption detected by the raw /dev/hd1 read-back (success status, wrong bytes): 1 session,
+  12 corrupt blocks
+- kernel alive at the end of every session: yes
+- devb-virtio process alive at the end of every session: yes
+- cache caveat: when the read was served from the guest block cache, the injected bit flips did not
+  reach the workload (0 corrupt blocks); the raw /dev/hd1 reader bypasses that cache.
+- seed replay (offline, backend event stream): the same seed reproduced identical flip details;
+  a different seed produced different details.
+
+Unit tests at that milestone: 11 passed (the suite has grown since; see host/).

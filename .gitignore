@@ -5,3 +5,17 @@ guest/sab_workload
 guest/sab_raw_io
 third_party/
 guest/sab_i2c_workload
+# Per-case virtio-blk session results stay private (under /private/). These generic patterns
+# also catch such files if a session writes them into results/. virtio-i2c results are kept.
+/results/short-*
+!/results/short-i2c-*
+/results/guest-*
+!/results/guest-i2c-*
+/results/events-*
+!/results/events-i2c-*
+/results/flips-*
+/results/*-replay.json
+!/results/*-i2c-*-replay.json
+/results/blk-*
+/results/dec9-*
+/results/dec10-*

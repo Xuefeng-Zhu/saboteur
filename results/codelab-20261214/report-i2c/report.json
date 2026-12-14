@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-14T13:53:16.319541-08:00",
+  "inputs": [
+    "results/codelab-20261214/short-i2c-silent_corrupt-s42.json"
+  ],
+  "summary": {
+    "cases_run": 1,
+    "fault_cases": 1,
+    "crashes": 0,
+    "hangs": 0,
+    "silent_corruption_cases": 1,
+    "silent_corrupt_bytes_total": 53,
+    "kernel_survived_pct": 100.0,
+    "kernel_known": 1,
+    "median_restart_ms": null,
+    "restart_samples": 0,
+    "recovered_pct": 100.0,
+    "recovered_known": 1,
+    "forced_restarts": 0,
+    "median_forced_restart_ms": null,
+    "degraded_cases": 0,
+    "reboots_needed": 0
+  },
+  "by_device": {
+    "virtio-i2c": {
+      "cases_run": 1,
+      "fault_cases": 1,
+      "crashes": 0,
+      "hangs": 0,
+      "silent_corruption_cases": 1,
+      "silent_corrupt_bytes_total": 53,
+      "kernel_survived_pct": 100.0,
+      "kernel_known": 1,
+      "median_restart_ms": null,
+      "restart_samples": 0,
+      "recovered_pct": 100.0,
+      "recovered_known": 1,
+      "forced_restarts": 0,
+      "median_forced_restart_ms": null,
+      "degraded_cases": 0,
+      "reboots_needed": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "i2c-silent_corrupt-s42",
+      "device": "virtio-i2c",
+      "driver": "Patchbay i2c-virtio",
+      "mutator": "silent_corrupt",
+      "seed": 42,
+      "crashed": false,
+      "hung": false,
+      "silent_corruptions": 53,
+      "io_errors": 0,
+      "kernel_alive": true,
+      "restart_ms_samples": [],
+      "forced_restart_ms": null,
+      "degraded_after_recovery": false,
+      "needed_reboot": null,
+      "recovered": true,
+      "replay": "scripts/i2c-session.sh silent_corrupt 42 0.2 5",
+      "replay_generated": false,
+      "raw": [
+        "../events-i2c-silent_corrupt-s42.jsonl",
+        "../guest-i2c-silent_corrupt-s42.log",
+        "../results/codelab-20261214/guest-i2c-silent_corrupt-s42.log",
+        "../results/codelab-20261214/events-i2c-silent_corrupt-s42.jsonl"
+      ],
+      "notes": null,
+      "is_control": false
+    }
+  ],
+  "findings": [
+    {
+      "kind": "silent_corruption",
+      "count": 1,
+      "id": "i2c-silent_corrupt-s42",
+      "device": "virtio-i2c",
+      "mutator": "silent_corrupt",
+      "seed": 42,
+      "replay": "scripts/i2c-session.sh silent_corrupt 42 0.2 5",
+      "replay_generated": false
+    }
+  ],
+  "inputs_redacted": 0,
+  "redaction": null
+}

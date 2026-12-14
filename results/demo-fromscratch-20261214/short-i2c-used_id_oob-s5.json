@@ -1,0 +1,5 @@
+{"device":"virtio-i2c","driver":"Patchbay i2c-virtio","mutator":"used_id_oob","seed":5,"rate":0.1,"iters":2,
+ "workload_rc":0,"hang":false,"heartbeats":1,"iters_ok":0,"iters_bad":2,
+ "silent_corruptions":0,"io_errors":6,"driver_timeout_resets_logged":0,"driver_downs":0,"supervisor_spurious_downs":0,"driver_pid_before":663575,"driver_pid_after":663575,"restart_ms_samples":[],
+ "mutations_logged":6,"p50_ms_fault":0.237,"p50_ms_recovery":0.225,"degraded_after_recovery":false,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
+ "guest_log":"results/demo-judge-20261214/guest-i2c-used_id_oob-s5.log","events":"results/demo-judge-20261214/events-i2c-used_id_oob-s5.jsonl","replay":"scripts/i2c-session.sh used_id_oob 5 0.1 2"}

@@ -12,6 +12,6 @@ Runtime 2:45. Screen captures come from `scripts/demo.sh` and the long-run repor
 | 2:25–2:40 | Show the codelab, the image snippet, and the workload tags. | To test your own driver, add it to the guest image and choose the matching device personality. Start the backend before QEMU. Run a workload that checks returned data and logs its progress. |
 | 2:40–2:45 | End on the Saboteur repository and codelab path. | Start with a benign run, then record what changes under fault injection. |
 
-Measured containment summary (from `results/longrun-20261207b`, 62 min 49 s on QEMU TCG): 101 fault cases, 100% kernel survival, 100% recovery to benign I/O, 3 driver crashes (all against a QNX-supplied driver, shown as a count only), 18 hangs, 10 silent-corruption cases (702 corrupt bytes). Median supervisor restart time: not measured (0 samples); harness-forced restart median 1396.5 ms. One 377 s host freeze occurred during the run.
+Measured containment summary (from `results/longrun-20261207b`, 62 min 49 s on QEMU TCG): 101 fault cases, 100% kernel survival, 100% recovery to benign I/O (20 of those cases, all virtio-blk, needed a harness-forced driver restart, and 4 virtio-i2c cases ran degraded after recovery), 3 driver crashes (all against a QNX-supplied driver, shown as a count only), 18 hangs, 10 silent-corruption cases (702 corrupt bytes). Median supervisor restart time: not measured (0 samples); harness-forced restart median 1396.5 ms. One 377 s host freeze occurred during the run.
 
 Voice-over word count 267.

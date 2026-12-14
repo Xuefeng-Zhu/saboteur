@@ -1,0 +1,145 @@
++ date
+Mon Dec 14 13:50:53 PST 2026
++ rm -rf /tmp/sab-judge /tmp/sab-judge-guest
++ git clone /workspace/saboteur /tmp/sab-judge
+Cloning into '/tmp/sab-judge'...
+done.
++ cd /tmp/sab-judge
++ git log --oneline -1
+078cf15 Reproducibility: ship scripts/setup-virbr0.sh, drop box-only paths (QNX_SDP/GUEST_DIR/SSH_PUBKEY env, @REPO@ in image snippet), list judge prerequisites; recovery qualifications next to 100% claim
++ export QNX_SDP=/home/box/qnx800 GUEST_DIR=/tmp/sab-judge-guest
++ QNX_SDP=/home/box/qnx800
++ GUEST_DIR=/tmp/sab-judge-guest
++ export PATH=/home/box/.cargo/bin:/home/box/.cargo/bin:/home/box/.local/bin:/home/box/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
++ PATH=/home/box/.cargo/bin:/home/box/.cargo/bin:/home/box/.local/bin:/home/box/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
++ source /home/box/qnx800/qnxsdp-env.sh
+++ test /home/box/qnx800/qnxsdp-env.sh = ''
+++ SCRIPT_SOURCE=/home/box/qnx800/qnxsdp-env.sh
+++ test /home/box/qnx800/qnxsdp-env.sh = ./judge-run.sh
++++ uname -s
+++ HOST_OS=Linux
++++ dirname /home/box/qnx800/qnxsdp-env.sh
+++ SCRIPT_DIR=/home/box/qnx800
++++ cd /home/box/qnx800
++++ pwd
+++ QNX_BASE=/home/box/qnx800
+++ case "$HOST_OS" in
+++ QNX_HOST=/home/box/qnx800/host/linux/x86_64
+++ QNX_TARGET=/home/box/qnx800/target/qnx
+++ QNX_CONFIGURATION_EXCLUSIVE=/home/box/.qnx
+++ QNX_CONFIGURATION=/home/box/.qnx
+++ MAKEFLAGS=-I/home/box/qnx800/target/qnx/usr/include
+++ PATH=/home/box/qnx800/host/linux/x86_64/usr/bin:/home/box/qnx800/host/common/bin:/home/box/.cargo/bin:/home/box/.cargo/bin:/home/box/.local/bin:/home/box/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+++ PYTHONDONTWRITEBYTECODE=1
+++ unset PYTHONPATH
+++ export QNX_TARGET QNX_HOST QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE MAKEFLAGS PATH PYTHONDONTWRITEBYTECODE
+++ '[' -f /home/box/qnx800/license-env.sh ']'
+++ echo QNX_HOST=/home/box/qnx800/host/linux/x86_64
+++ echo QNX_TARGET=/home/box/qnx800/target/qnx
+++ echo MAKEFLAGS=-I/home/box/qnx800/target/qnx/usr/include
++ cd host
++ cargo build --release
+    Finished `release` profile [optimized] target(s) in 9.04s
++ echo STEP_OK cargo
+STEP_OK cargo
++ for w in sab_workload sab_raw_io sab_i2c_workload
++ qcc -Vgcc_ntox86_64 -O2 -o guest/sab_workload guest/sab_workload.c
++ for w in sab_workload sab_raw_io sab_i2c_workload
++ qcc -Vgcc_ntox86_64 -O2 -o guest/sab_raw_io guest/sab_raw_io.c
++ for w in sab_workload sab_raw_io sab_i2c_workload
++ qcc -Vgcc_ntox86_64 -O2 -o guest/sab_i2c_workload guest/sab_i2c_workload.c
++ echo STEP_OK qcc
+STEP_OK qcc
++ scripts/fetch-patchbay.sh
+Cloning into '/tmp/sab-judge/third_party/Patchbay'...
+make: Entering directory '/tmp/sab-judge/third_party/Patchbay/driver'
+qcc -Vgcc_ntox86_64 -O2 -g -std=gnu11 -Wall -Wextra -Werror -Wno-unused-parameter -Icore -Iqnx -o build/x86_64/i2c-virtio qnx/i2c-virtio.c qnx/pb_vpci.c core/pb_vring.c core/pb_i2c.c \
+	-l:libi2c-master.a -lpci -lsecpol
+qcc -Vgcc_ntox86_64 -O2 -g -std=gnu11 -Wall -Wextra -Werror -Wno-unused-parameter -Icore -Iqnx -o build/x86_64/spi-virtio qnx/spi-virtio.c qnx/pb_vpci.c core/pb_vring.c core/pb_spi.c \
+	-l:libio-spi.a -lpci -lsecpol -lslog2
+qcc -Vgcc_ntox86_64 -O2 -g -std=gnu11 -Wall -Wextra -Werror -Wno-unused-parameter -Icore -Iqnx -o build/x86_64/pbprobe tools/pbprobe.c
+make: Leaving directory '/tmp/sab-judge/third_party/Patchbay/driver'
+-rwxr-xr-x 1 box box 311288 Dec 14 13:51 /tmp/sab-judge/third_party/Patchbay/driver/build/x86_64/i2c-virtio
+-rwxr-xr-x 1 box box  32096 Dec 14 13:51 /tmp/sab-judge/third_party/Patchbay/driver/build/x86_64/pbprobe
++ echo STEP_OK patchbay
+STEP_OK patchbay
++ grep -n i2c-virtio guest/mkqnximage/snippets/system_files.custom
+4:# Saboteur virtio-i2c target: Patchbay's QNX i2c-virtio driver (MIT, github.com/Marc-Dvci/Patchbay),
+6:[uid=0 gid=0 perms=755] bin/i2c-virtio=@REPO@/third_party/Patchbay/driver/build/x86_64/i2c-virtio
++ scripts/guest.sh build
++ tail -3 /tmp/sab-judge-guestbuild.log
+
+
+For full list of options, run "mkqnximage --options"
++ echo STEP_OK guestbuild
+STEP_OK guestbuild
++ grep -n i2c-virtio /tmp/sab-judge-guest/local/snippets/system_files.custom
+4:# Saboteur virtio-i2c target: Patchbay's QNX i2c-virtio driver (MIT, github.com/Marc-Dvci/Patchbay),
+6:[uid=0 gid=0 perms=755] bin/i2c-virtio=/tmp/sab-judge/third_party/Patchbay/driver/build/x86_64/i2c-virtio
++ cat /tmp/sab-judge-guest/output/build/qemu_options
+-object memory-backend-memfd,id=mem0,size=1G,share=on -machine memory-backend=mem0 -chardev socket,id=sab0,path=/tmp/saboteur-blk.sock,reconnect-ms=1000 -device vhost-user-blk-pci,chardev=sab0,num-queues=1 -chardev socket,id=sab1,path=/tmp/saboteur-i2c.sock -device vhost-user-i2c-pci,chardev=sab1 -smp 4 -vga std -display none
++ date
+Mon Dec 14 13:51:08 PST 2026
++ scripts/demo.sh results/demo-judge-20261214
+
+[1m== 1/6 build host backend and guest workload[0m
+
+[1m== 2/6 cold boot: backends listen first, then QEMU (TCG) boots QNX 8.0[0m
+/tmp/saboteur-blk.sock
+/tmp/saboteur-ctl.sock
+/tmp/saboteur-i2c-ctl.sock
+/tmp/saboteur-i2c.sock
+vhost-user-blk-pci
+vhost-user-i2c-pci
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+[1m== 3/6 start Patchbay i2c-virtio, supervisor tooling, serial heartbeat[0m
+SETUP_OK
+i2c-write addr=0x50 reg=0x10 rc=EOK data=- guest_ms=2
+i2c-read addr=0x50 reg=0x10 rc=EOK data=42 guest_ms=1
+i2c-read addr=0x28 reg=0x00 rc=EIO data=- guest_ms=1
+
+[1m== 4/6 benign control session[0m
+  mutator=benign, seed=0, mutations_logged=0, io_errors=0, silent_corruptions=0, driver_alive=True, kernel_alive=True, recovered_benign_iter_ok=True
+
+[1m== 5/6 fault cases (seeded, replayable)[0m
+  mutator=used_id_oob, seed=5, mutations_logged=6, io_errors=6, silent_corruptions=0, driver_alive=True, kernel_alive=True, recovered_benign_iter_ok=True
+  mutator=silent_corrupt, seed=42, mutations_logged=4, io_errors=0, silent_corruptions=10, driver_alive=True, kernel_alive=True, recovered_benign_iter_ok=True
+  first corrupt bytes seen by the guest (status was OK):
+    SAB CORRUPT iter=0 blk=6 off=0 exp=99 got=98
+    SAB CORRUPT iter=0 blk=6 off=4 exp=ad got=ac
+    SAB CORRUPT iter=0 blk=6 off=10 exp=af got=ab
+  backend events for the same seed:
+    {"dev":"i2c","req":21,"mutator":"silent_corrupt","seed":42,"detail":{"flips":4}}
+    {"dev":"i2c","req":57,"mutator":"silent_corrupt","seed":42,"detail":{"flips":1}}
+
+[1m== 6/6 report[0m
+{
+  "cases_run": 3,
+  "fault_cases": 2,
+  "crashes": 0,
+  "hangs": 0,
+  "silent_corruption_cases": 1,
+  "silent_corrupt_bytes_total": 10,
+  "kernel_survived_pct": 100.0,
+  "kernel_known": 3,
+  "median_restart_ms": null,
+  "restart_samples": 0,
+  "recovered_pct": 100.0,
+  "recovered_known": 3,
+  "forced_restarts": 0,
+  "median_forced_restart_ms": null,
+  "degraded_cases": 0,
+  "reboots_needed": 0
+}
+open results/demo-judge-20261214/report/index.html
+
+real	0m34.517s
+user	0m1.395s
+sys	0m0.498s
++ echo DEMO_RC=0
+DEMO_RC=0
++ date
+Mon Dec 14 13:51:42 PST 2026
++ scripts/guest.sh stop
++ scripts/backends.sh stop

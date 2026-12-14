@@ -1,0 +1,143 @@
+{
+  "generated_at": "2026-12-14T13:51:42.927580-08:00",
+  "inputs": [
+    "results/demo-judge-20261214/short-i2c-benign-s0.json",
+    "results/demo-judge-20261214/short-i2c-silent_corrupt-s42.json",
+    "results/demo-judge-20261214/short-i2c-used_id_oob-s5.json"
+  ],
+  "summary": {
+    "cases_run": 3,
+    "fault_cases": 2,
+    "crashes": 0,
+    "hangs": 0,
+    "silent_corruption_cases": 1,
+    "silent_corrupt_bytes_total": 10,
+    "kernel_survived_pct": 100.0,
+    "kernel_known": 3,
+    "median_restart_ms": null,
+    "restart_samples": 0,
+    "recovered_pct": 100.0,
+    "recovered_known": 3,
+    "forced_restarts": 0,
+    "median_forced_restart_ms": null,
+    "degraded_cases": 0,
+    "reboots_needed": 0
+  },
+  "by_device": {
+    "virtio-i2c": {
+      "cases_run": 3,
+      "fault_cases": 2,
+      "crashes": 0,
+      "hangs": 0,
+      "silent_corruption_cases": 1,
+      "silent_corrupt_bytes_total": 10,
+      "kernel_survived_pct": 100.0,
+      "kernel_known": 3,
+      "median_restart_ms": null,
+      "restart_samples": 0,
+      "recovered_pct": 100.0,
+      "recovered_known": 3,
+      "forced_restarts": 0,
+      "median_forced_restart_ms": null,
+      "degraded_cases": 0,
+      "reboots_needed": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "i2c-benign-s0",
+      "device": "virtio-i2c",
+      "driver": "Patchbay i2c-virtio",
+      "mutator": "benign",
+      "seed": 0,
+      "crashed": false,
+      "hung": false,
+      "silent_corruptions": 0,
+      "io_errors": 0,
+      "kernel_alive": true,
+      "restart_ms_samples": [],
+      "forced_restart_ms": null,
+      "degraded_after_recovery": false,
+      "needed_reboot": null,
+      "recovered": true,
+      "replay": "scripts/i2c-session.sh benign 0 0 2",
+      "replay_generated": false,
+      "raw": [
+        "../events-i2c-benign-s0.jsonl",
+        "../guest-i2c-benign-s0.log",
+        "../results/demo-judge-20261214/guest-i2c-benign-s0.log",
+        "../results/demo-judge-20261214/events-i2c-benign-s0.jsonl"
+      ],
+      "notes": null,
+      "is_control": true
+    },
+    {
+      "id": "i2c-silent_corrupt-s42",
+      "device": "virtio-i2c",
+      "driver": "Patchbay i2c-virtio",
+      "mutator": "silent_corrupt",
+      "seed": 42,
+      "crashed": false,
+      "hung": false,
+      "silent_corruptions": 10,
+      "io_errors": 0,
+      "kernel_alive": true,
+      "restart_ms_samples": [],
+      "forced_restart_ms": null,
+      "degraded_after_recovery": false,
+      "needed_reboot": null,
+      "recovered": true,
+      "replay": "scripts/i2c-session.sh silent_corrupt 42 0.2 2",
+      "replay_generated": false,
+      "raw": [
+        "../events-i2c-silent_corrupt-s42.jsonl",
+        "../guest-i2c-silent_corrupt-s42.log",
+        "../results/demo-judge-20261214/guest-i2c-silent_corrupt-s42.log",
+        "../results/demo-judge-20261214/events-i2c-silent_corrupt-s42.jsonl"
+      ],
+      "notes": null,
+      "is_control": false
+    },
+    {
+      "id": "i2c-used_id_oob-s5",
+      "device": "virtio-i2c",
+      "driver": "Patchbay i2c-virtio",
+      "mutator": "used_id_oob",
+      "seed": 5,
+      "crashed": false,
+      "hung": false,
+      "silent_corruptions": 0,
+      "io_errors": 6,
+      "kernel_alive": true,
+      "restart_ms_samples": [],
+      "forced_restart_ms": null,
+      "degraded_after_recovery": false,
+      "needed_reboot": null,
+      "recovered": true,
+      "replay": "scripts/i2c-session.sh used_id_oob 5 0.1 2",
+      "replay_generated": false,
+      "raw": [
+        "../events-i2c-used_id_oob-s5.jsonl",
+        "../guest-i2c-used_id_oob-s5.log",
+        "../results/demo-judge-20261214/guest-i2c-used_id_oob-s5.log",
+        "../results/demo-judge-20261214/events-i2c-used_id_oob-s5.jsonl"
+      ],
+      "notes": null,
+      "is_control": false
+    }
+  ],
+  "findings": [
+    {
+      "kind": "silent_corruption",
+      "count": 1,
+      "id": "i2c-silent_corrupt-s42",
+      "device": "virtio-i2c",
+      "mutator": "silent_corrupt",
+      "seed": 42,
+      "replay": "scripts/i2c-session.sh silent_corrupt 42 0.2 2",
+      "replay_generated": false
+    }
+  ],
+  "inputs_redacted": 0,
+  "redaction": null
+}

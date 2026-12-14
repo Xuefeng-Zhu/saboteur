@@ -1,0 +1,76 @@
+SAB HB t=1797285193981 iter=0 blk=0
+SAB CORRUPT iter=0 blk=6 off=0 exp=99 got=98
+SAB CORRUPT iter=0 blk=6 off=4 exp=ad got=ac
+SAB CORRUPT iter=0 blk=6 off=10 exp=af got=ab
+SAB CORRUPT iter=0 blk=6 off=13 exp=f5 got=75
+SAB ITER bad iter=0 ioerr=0 corrupt=4
+SAB CORRUPT iter=1 blk=2 off=7 exp=93 got=d3
+SAB CORRUPT iter=1 blk=5 off=0 exp=4e got=4f
+SAB CORRUPT iter=1 blk=5 off=6 exp=2b got=ab
+SAB CORRUPT iter=1 blk=5 off=13 exp=da got=ca
+SAB CORRUPT iter=1 blk=10 off=2 exp=6c got=68
+SAB CORRUPT iter=1 blk=10 off=5 exp=58 got=18
+SAB ITER bad iter=1 ioerr=0 corrupt=6
+SAB CORRUPT iter=2 blk=1 off=8 exp=4e got=4f
+SAB CORRUPT iter=2 blk=1 off=10 exp=e1 got=c1
+SAB CORRUPT iter=2 blk=1 off=13 exp=84 got=c4
+SAB CORRUPT iter=2 blk=1 off=14 exp=02 got=92
+SAB CORRUPT iter=2 blk=3 off=4 exp=ac got=e4
+SAB CORRUPT iter=2 blk=3 off=14 exp=be got=fe
+SAB CORRUPT iter=2 blk=6 off=1 exp=ad got=ac
+SAB CORRUPT iter=2 blk=6 off=4 exp=ea got=ca
+SAB CORRUPT iter=2 blk=6 off=7 exp=43 got=03
+SAB CORRUPT iter=2 blk=6 off=9 exp=4f got=4b
+SAB CORRUPT iter=2 blk=6 off=13 exp=dc got=5c
+SAB CORRUPT iter=2 blk=6 off=14 exp=c8 got=48
+SAB CORRUPT iter=2 blk=7 off=2 exp=3e got=7e
+SAB CORRUPT iter=2 blk=7 off=3 exp=d3 got=d2
+SAB CORRUPT iter=2 blk=7 off=7 exp=a3 got=83
+SAB CORRUPT iter=2 blk=7 off=9 exp=ec got=ee
+SAB CORRUPT iter=2 blk=7 off=11 exp=d1 got=51
+SAB CORRUPT iter=2 blk=7 off=14 exp=4b got=43
+SAB ITER bad iter=2 ioerr=0 corrupt=18
+SAB CORRUPT iter=3 blk=3 off=2 exp=15 got=14
+SAB CORRUPT iter=3 blk=3 off=3 exp=4e got=4f
+SAB CORRUPT iter=3 blk=3 off=10 exp=69 got=59
+SAB CORRUPT iter=3 blk=15 off=4 exp=92 got=b2
+SAB ITER bad iter=3 ioerr=0 corrupt=4
+SAB CORRUPT iter=4 blk=0 off=3 exp=5d got=79
+SAB CORRUPT iter=4 blk=0 off=5 exp=49 got=59
+SAB CORRUPT iter=4 blk=0 off=6 exp=4f got=4b
+SAB CORRUPT iter=4 blk=0 off=7 exp=be got=bf
+SAB CORRUPT iter=4 blk=0 off=10 exp=6e got=6f
+SAB CORRUPT iter=4 blk=0 off=12 exp=03 got=43
+SAB CORRUPT iter=4 blk=0 off=15 exp=d2 got=f2
+SAB CORRUPT iter=4 blk=1 off=3 exp=95 got=94
+SAB CORRUPT iter=4 blk=1 off=4 exp=1f got=0f
+SAB CORRUPT iter=4 blk=1 off=6 exp=3b got=1b
+SAB CORRUPT iter=4 blk=1 off=7 exp=55 got=57
+SAB CORRUPT iter=4 blk=2 off=1 exp=b9 got=39
+SAB CORRUPT iter=4 blk=2 off=4 exp=d2 got=92
+SAB CORRUPT iter=4 blk=2 off=11 exp=81 got=85
+SAB CORRUPT iter=4 blk=2 off=14 exp=3e got=1e
+SAB CORRUPT iter=4 blk=3 off=3 exp=22 got=62
+SAB CORRUPT iter=4 blk=3 off=11 exp=14 got=1c
+SAB CORRUPT iter=4 blk=8 off=0 exp=40 got=48
+SAB CORRUPT iter=4 blk=8 off=9 exp=17 got=15
+SAB CORRUPT iter=4 blk=8 off=14 exp=11 got=15
+SAB CORRUPT iter=4 blk=8 off=15 exp=2b got=2f
+SAB ITER bad iter=4 ioerr=0 corrupt=21
+SAB LAT ops=160 max_ms=0.601 p50_ms=0.240
+SAB DONE iters=5
+=== host: workload_rc=0 wall_s=0.48 mutator=silent_corrupt seed=42 rate=0.2 iters=5
+=== backend STATS (fault phase): {"dev":"i2c","reqs":240,"naks":0,"mutations":15,"mutator":"silent_corrupt","seed":42}
+=== guest after fault phase:
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+supervisors_running=1
+driver_pid_before=688150
+     pid name                                                                             
+  688150 system/bin/i2c-virtio                                                            
+--- supervisor
+SAB SUPERVISOR up t=1797285192000
+--- i2c-virtio log
+=== recovery check (benign, 1 iter):
+SAB ITER ok iter=0 crc=2256e7f1
+SAB LAT ops=32 max_ms=0.693 p50_ms=0.236
+SAB DONE iters=1

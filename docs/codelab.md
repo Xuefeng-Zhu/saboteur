@@ -1,13 +1,13 @@
 # Point Saboteur at your own QNX virtio driver
 
-Run host commands from the repository root. The recorded I2C example uses Patchbay at `bd2ffcd`. Each step says what was checked on 2026-12-13. Steps marked (unverified) include commands or driver adaptations that were not exercised for this codelab, and steps that need a booted QNX guest were not re-run for this review because QEMU and the guest image directory were not present on the review machine.
+Run host commands from the repository root. The recorded I2C example uses Patchbay at `bd2ffcd`. Each step heading says when it was last checked. On 2026-12-14 every step's commands were re-run end to end in a fresh clone of this repository, with a freshly built guest image booted under QEMU TCG; the transcript and outputs are in [results/codelab-20261214/](../results/codelab-20261214/codelab-run.log). The parts still marked (unverified) are adaptations for a driver, device personality or workload of your own, which this codelab describes but did not exercise.
 
-## 1. Check prerequisites (host commands checked 2026-12-13; the QEMU checks were not re-run because QEMU was not installed on the review machine)
+## 1. Check prerequisites (checked 2026-12-14)
 
 Use a Linux host with Rust stable, Python 3, QNX SDP 8.0, QEMU 10.0.13 with the relevant vhost-user PCI device, and SSH access to the guest. The development VM uses TCG because nested KVM hangs. The guest scripts expect a usable SSH key and the bridge setup described in the [README](../README.md).
 
 ```sh
-source ~/qnx800/qnxsdp-env.sh
+source "${QNX_SDP:-$HOME/qnx800}/qnxsdp-env.sh"
 rustc --version
 python3 --version
 qemu-system-x86_64 --version
@@ -17,7 +17,7 @@ test -r ~/.ssh/id_ed25519.pub
 
 Expect version lines, a device entry for `vhost-user-i2c-pci`, and a silent successful key check.
 
-## 2. Build the host and guest tools (checked 2026-12-13)
+## 2. Build the host and guest tools (checked 2026-12-14)
 
 ```sh
 (cd host && cargo build --release)
@@ -28,7 +28,7 @@ host/target/release/saboteur --list-mutators
 
 Expect a Cargo release build, the QNX workload binary, executable listings for Patchbay's `i2c-virtio` and `pbprobe`, and a table headed `MUTATOR RULE DESCRIPTION`. `cargo build` needs Rust stable from rustup; the Debian-packaged Rust 1.85 is too old for a locked dependency (`uuid` requires 1.89).
 
-## 3. Pick or add a device personality (unverified for a new personality)
+## 3. Pick or add a device personality (the build and `--help` check were re-run 2026-12-14; adding a new personality is unverified)
 
 Use `--device i2c` for an I2C driver that can exercise an EEPROM. In [main.rs](../host/src/main.rs), the `"i2c"` match arm constructs an `Arc<I2cBackend>` and passes it to `run`. The `Controlled` implementation locks the backend state for `stats_json` and `set_mutator`. The latter installs a new mutator and resets the I2C request counter.
 
@@ -56,21 +56,21 @@ host/target/release/saboteur --help
 
 Expect a successful build and a `--device` option. Update the option help and unknown-device diagnostic in `main.rs` when registering a personality.
 
-## 4. Add the driver to the image (unverified for a custom driver)
+## 4. Add the driver to the image (checked 2026-12-14 with the Patchbay entry; unverified for a driver of your own)
 
-Build your driver for the QNX guest and add an entry to `guest/mkqnximage/snippets/system_files.custom`. Use the Patchbay entry as the pattern, with your actual executable name and absolute host build path.
+Build your driver for the QNX guest and add an entry to `guest/mkqnximage/snippets/system_files.custom`. Use the Patchbay entry as the pattern, with your actual executable name and its host build path. `scripts/guest.sh build` replaces `@REPO@` with the repository path when it copies the snippets into `$GUEST_DIR`; an absolute path also works.
 
 ```text
-[uid=0 gid=0 perms=755] bin/my-driver=/absolute/path/to/my-driver
+[uid=0 gid=0 perms=755] bin/my-driver=@REPO@/path/to/my-driver
 ```
 
 ```sh
 scripts/guest.sh build
 ```
 
-Expect an x86_64 QNX image build. After boot, check the installed executable with `scripts/guest.sh ssh 'ls -l /system/bin/my-driver'`. Expect the driver to be listed with execute permissions.
+Expect an x86_64 QNX image build. After boot, check the installed executable with `scripts/guest.sh ssh 'ls -l /system/bin/my-driver'`. Expect the driver to be listed with execute permissions. On 2026-12-14 the same check for the Patchbay entry listed `/system/bin/i2c-virtio` and `/system/bin/pbprobe` as `-rwxr-xr-x`.
 
-## 5. Configure QEMU and boot (unverified for a custom driver; not re-run on 2026-12-13)
+## 5. Configure QEMU and boot (checked 2026-12-14 with the I2C snippet; unverified for a new personality)
 
 In `guest/mkqnximage/snippets/qemu_options.custom`, keep the shared memfd configuration. The I2C arguments use a socket chardev without reconnect.
 
@@ -88,9 +88,9 @@ scripts/guest.sh start
 scripts/guest.sh ssh 'uname -a'
 ```
 
-Expect socket paths, a QEMU command line containing the chardev and PCI device, and a QNX 8.0 identification line after the guest is reachable.
+Expect socket paths, a QEMU command line containing the chardev and PCI device, and a QNX 8.0 identification line after the guest is reachable. In the 2026-12-14 run the guest answered SSH 15 s after `scripts/guest.sh start` (one TCG boot on an 8-core host; your time will differ). `scripts/guest.sh start` runs [`scripts/setup-virbr0.sh`](../scripts/setup-virbr0.sh) with `sudo` to create the `virbr0` bridge.
 
-## 6. Write a workload and check the benign path (unverified for a custom workload; the Patchbay commands were not re-run on 2026-12-13, but the recorded benign output is in [results/dec11-i2c-benign.txt](../results/dec11-i2c-benign.txt))
+## 6. Write a workload and check the benign path (Patchbay commands checked 2026-12-14, output in [results/codelab-20261214/step6-benign-workload.txt](../results/codelab-20261214/step6-benign-workload.txt); unverified for a custom workload)
 
 Use [sab_i2c_workload.c](../guest/sab_i2c_workload.c) as a model. Write a deterministic pattern, read it back through the driver, and compare the returned bytes. Flush tags as the workload runs so a blocked operation still leaves progress evidence.
 
@@ -118,13 +118,13 @@ scripts/guest.sh ssh 'pidin -p i2c-virtio -f a | awk "NR>1{f=1} END{exit !f}" ||
     waitfor /dev/i2c1 5 && /tmp/sab_i2c_workload --iters 3 --blocks 16 --seed 7'
 ```
 
-Expect `SAB ITER ok` lines with CRCs, followed by `SAB LAT` and `SAB DONE`. For your own driver, substitute its launch command, device path, and workload (unverified).
+Expect `SAB ITER ok` lines with CRCs, followed by `SAB LAT` and `SAB DONE`. The 2026-12-14 run printed three `SAB ITER ok` lines, `SAB LAT ops=96` and `SAB DONE iters=3`. For your own driver, substitute its launch command, device path, and workload (unverified).
 
-## 7. Run a seeded I2C session over the control socket
+## 7. Run a seeded I2C session over the control socket (checked 2026-12-14)
 
 Each command on the Unix stream ends with a newline. `SET <mutator> <seed> <rate> <after>` installs a fresh mutator. `after` is the number of requests to serve before injection. `STATS` returns a JSON line. `LIST` returns the mutator table.
 
-This protocol probe was checked on 2026-12-13 against an I2C backend started without QEMU. It reads the entire response to `LIST` by closing the write side of each connection.
+This protocol probe was checked on 2026-12-13 against an I2C backend started without QEMU, and again on 2026-12-14 against the backend serving the booted guest. It reads the entire response to `LIST` by closing the write side of each connection.
 
 ```sh
 python3 - <<'PY'
@@ -147,9 +147,9 @@ Expect the catalog, `OK`, and a JSON object with `dev`, `reqs`, `naks`, `mutatio
 EVLOG=logs/events-i2c-i2c-benign.jsonl scripts/i2c-session.sh silent_corrupt 42 0.2 5
 ```
 
-Expect `OK` from the fault-phase `SET`, followed by a JSON case summary. The command uses the script defaults, rate 0.2 and 5 iterations, which match the recorded `silent_corrupt` seed 42 session (`iters: 5` in `results/short-i2c-silent_corrupt-s42.json`). `EVLOG` must name the event log of the running I2C backend: `scripts/backends.sh start i2c-benign` writes `logs/events-i2c-i2c-benign.jsonl`, which is also the script default. The session itself needs a booted guest and was not re-run on 2026-12-13.
+Expect `OK` from the fault-phase `SET`, followed by a JSON case summary. The command uses the script defaults, rate 0.2 and 5 iterations, which match the recorded `silent_corrupt` seed 42 session (`iters: 5` in `results/short-i2c-silent_corrupt-s42.json`). `EVLOG` must name the event log of the running I2C backend: `scripts/backends.sh start i2c-benign` writes `logs/events-i2c-i2c-benign.jsonl`, which is also the script default. On 2026-12-14 this session ran against a freshly booted guest: 15 logged mutations, 53 corrupt bytes with success status, 0 I/O errors, the same driver PID before and after, and a passing benign recovery iteration. Its event log was identical to the Dec 11 recording (`diff` printed nothing).
 
-## 8. Read the oracles (commands checked on 2026-12-13 against the recorded files)
+## 8. Read the oracles (checked 2026-12-13 against the recorded files and 2026-12-14 against the fresh session output)
 
 ```sh
 cat results/short-i2c-silent_corrupt-s42.json
@@ -159,7 +159,7 @@ grep -E 'SAB (CORRUPT|IOERR|ITER)|driver_pid_before=|recovery check' \
 
 Expect case JSON and tagged guest log lines. Check the workload exit status for a timeout and compare driver PIDs before and after the fault phase. A supervisor miss can be spurious when the PID is unchanged. Successful driver I/O can still produce `SAB CORRUPT` when the returned bytes differ. Look for `SAB ITER ok` in the benign recovery phase. For a long run, the kernel oracle also requires an advancing `SAB KHB` in the serial log alongside a successful SSH probe.
 
-## 9. Replay the I2C finding by seed (the `diff` was checked on 2026-12-13 against the recorded replay; re-running the session needs a booted guest)
+## 9. Replay the I2C finding by seed (checked 2026-12-14: the replay session was re-run on a booted guest and its event log matched)
 
 Keep the same mutator, seed, rate, iteration count, and workload request sequence. Store the replay separately so both event logs remain available.
 
@@ -172,7 +172,7 @@ diff -u results/events-i2c-silent_corrupt-s42.jsonl \
 
 Expect a replay case summary. Compare mutation request numbers and corrupt-byte lines. A matching event log produces no diff. To compare against the recorded replay instead of a new run, diff `results/events-i2c-silent_corrupt-s42.jsonl` with `results/events-i2c-silent_corrupt-s42-replay.jsonl`; that diff is empty. The recorded I2C silent-corruption replay matched. Descriptor head IDs can vary with guest queue state. [Recorded I2C replay and fault sessions](../results/dec11-i2c-faults.txt)
 
-## 10. Generate the I2C report (checked 2026-12-13)
+## 10. Generate the I2C report (checked 2026-12-14)
 
 ```sh
 python3 scripts/report.py --results results --glob 'short-i2c-*.json' --out results/report-i2c

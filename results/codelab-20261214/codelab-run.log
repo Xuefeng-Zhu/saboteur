@@ -1,0 +1,84 @@
+
+=== STEP1 prerequisites
+2026-12-14 13:52:47 PST
+rc=0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Python 3.13.5
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+name "vhost-user-i2c-pci", bus PCI
+keycheck_rc=0
+
+=== STEP2 build
+2026-12-14 13:52:47 PST
+    Finished `release` profile [optimized] target(s) in 0.03s
+qcc_rc=0
+-rwxr-xr-x 1 box box 311288 Dec 14 13:51 /tmp/sab-judge/third_party/Patchbay/driver/build/x86_64/i2c-virtio
+-rwxr-xr-x 1 box box  32096 Dec 14 13:51 /tmp/sab-judge/third_party/Patchbay/driver/build/x86_64/pbprobe
+MUTATOR              RULE   DESCRIPTION
+benign               -      correct RAM-backed disk, no mutation
+
+=== STEP3 help
+2026-12-14 13:52:47 PST
+      --device <DEVICE>            device personality: blk (vhost-user-blk) or i2c (vhost-user-i2c, EEPROM at 0x50) [default: blk]
+
+=== STEP5 build+boot
+2026-12-14 13:52:47 PST
+build_rc=0
+/tmp/saboteur-blk.sock
+/tmp/saboteur-ctl.sock
+/tmp/saboteur-i2c-ctl.sock
+/tmp/saboteur-i2c.sock
+chardev socket,id=sab1,path=/tmp/saboteur-i2c.sock -device vhost-user-i2c-pci,chardev=sab1
+QNX saboteur 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+ssh_reachable_after_s=15
+
+=== STEP4 driver in image (Patchbay entry)
+2026-12-14 13:53:05 PST
+-rwxr-xr-x  1 root root 311288 2026-12-14 21:51 /system/bin/i2c-virtio
+-rwxr-xr-x  1 root root  32096 2026-12-14 21:51 /system/bin/pbprobe
+
+=== STEP6 benign workload
+2026-12-14 13:53:06 PST
+scp_rc=0
+SAB ITER ok iter=0 crc=6a0fc3af
+SAB ITER ok iter=1 crc=ed3516ca
+SAB ITER ok iter=2 crc=35ea0f2e
+SAB LAT ops=96 max_ms=1.851 p50_ms=0.205
+SAB DONE iters=3
+
+=== STEP7 control probe
+2026-12-14 13:53:07 PST
+LIST -> MUTATOR              RULE   DESCRIPTION (20 lines)
+SET benign 0 0 0 -> OK (1 lines)
+STATS -> {"dev":"i2c","reqs":0,"naks":0,"mutations":0,"mutator":"benign","seed":0} (1 lines)
+
+=== STEP7 session
+2026-12-14 13:53:07 PST
+ "silent_corruptions":53,"io_errors":0,"driver_timeout_resets_logged":0,"driver_downs":0,"supervisor_spurious_downs":0,"driver_pid_before":688150,"driver_pid_after":688150,"restart_ms_samples":[],
+ "mutations_logged":15,"p50_ms_fault":0.231,"p50_ms_recovery":0.167,"degraded_after_recovery":false,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
+ "guest_log":"results/codelab-20261214/guest-i2c-silent_corrupt-s42.log","events":"results/codelab-20261214/events-i2c-silent_corrupt-s42.jsonl","replay":"scripts/i2c-session.sh silent_corrupt 42 0.2 5"}
+
+=== STEP8 oracles
+2026-12-14 13:53:11 PST
+{"device":"virtio-i2c","driver":"Patchbay i2c-virtio","mutator":"silent_corrupt","seed":42,"rate":0.2,"iters":5,
+ "workload_rc":0,"hang":false,"heartbeats":1,"iters_ok":0,"iters_bad":5,
+ "silent_corruptions":53,"io_errors":0,"driver_timeout_resets_logged":0,"driver_downs":0,"supervisor_spurious_downs":0,"driver_pid_before":688150,"driver_pid_after":688150,"restart_ms_samples":[],
+ "mutations_logged":15,"p50_ms_fault":0.231,"p50_ms_recovery":0.167,"degraded_after_recovery":false,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
+ "guest_log":"results/codelab-20261214/guest-i2c-silent_corrupt-s42.log","events":"results/codelab-20261214/events-i2c-silent_corrupt-s42.jsonl","replay":"scripts/i2c-session.sh silent_corrupt 42 0.2 5"}
+61
+
+=== STEP9 replay
+2026-12-14 13:53:11 PST
+ "mutations_logged":15,"p50_ms_fault":0.240,"p50_ms_recovery":0.236,"degraded_after_recovery":false,"kernel_alive":true,"driver_alive":true,"recovered_benign_iter_ok":true,
+ "guest_log":"results/codelab-20261214/i2c-replay/guest-i2c-silent_corrupt-s42.log","events":"results/codelab-20261214/i2c-replay/events-i2c-silent_corrupt-s42.jsonl","replay":"scripts/i2c-session.sh silent_corrupt 42 0.2 5"}
+replay_diff_rc=0
+vs_dec11_diff_rc=0
+
+=== STEP10 report
+2026-12-14 13:53:16 PST
+{'cases_run': 1, 'crashes': 0, 'hangs': 0, 'silent_corruption_cases': 1, 'silent_corrupt_bytes_total': 53, 'kernel_survived_pct': 100.0, 'recovered_pct': 100.0}
+results/codelab-20261214/report-i2c/index.html
+results/codelab-20261214/report-i2c/report.json
+
+=== stop
+2026-12-14 13:53:16 PST

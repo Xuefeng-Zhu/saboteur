@@ -91,19 +91,46 @@ QNX SDP 8.0, x86_64 QEMU 10.0.13 under TCG, `qcc -Vgcc_ntox86_64`, Rust stable, 
 
 ## Build and run
 
-From the repository root, with the QNX SDP installed at `~/qnx800`. The guest helper uses the host SSH public key, the QEMU bridge setup at `/workspace/qnx-hackathon/setup-virbr0.sh`, and `/opt/qnx-vm/sab` by default. The image snippet uses absolute paths for the Patchbay executables.
+### Prerequisites
+
+Tested on Debian 13 (x86_64). A judge or new user needs:
+
+- **QNX SDP 8.0** with a myQNX licence (provides `qcc` and `mkqnximage`). Scripts read `QNX_SDP` (default `~/qnx800`) and source `$QNX_SDP/qnxsdp-env.sh`.
+- **QEMU** for x86_64 with the `vhost-user-blk-pci` and `vhost-user-i2c-pci` devices and `qemu-bridge-helper` (tested with Debian's QEMU 10.0.13).
+- **Bridge networking**: `bridge-utils` (`brctl`, used by `mkqnximage --run` to pick `virbr0`), `iproute2`, `iptables`, `dnsmasq-base`, and `sudo`. [`scripts/setup-virbr0.sh`](scripts/setup-virbr0.sh) creates an idempotent `virbr0` NAT bridge (192.168.122.0/24) with dnsmasq DHCP and adds `allow virbr0` to `/etc/qemu/bridge.conf`; `scripts/guest.sh start` runs it with `sudo`. If you already have a libvirt `virbr0`, that works too.
+- **`iputils-ping`** and **`net-tools`** (`mkqnximage --getip` needs `ping` and `arp`), and **`openssh-client`**.
+- **Rust stable from rustup** (1.89 or newer; the Debian-packaged Rust 1.85 is too old for a locked dependency). `scripts/demo.sh` puts `~/.cargo/bin` first on `PATH`.
+- **Python 3** (standard library only; tests use `unittest`), plus `git` and `make` for `scripts/fetch-patchbay.sh` (network access to GitHub).
+- **An SSH key pair**: the public key is baked into the guest for `root`. `SSH_PUBKEY` defaults to `~/.ssh/id_ed25519.pub` (create one with `ssh-keygen -t ed25519` if needed).
+- **A writable guest directory**: `GUEST_DIR` (default `/opt/qnx-vm/sab`).
+
+On Debian or Ubuntu: `sudo apt install qemu-system-x86 bridge-utils iproute2 iptables dnsmasq-base iputils-ping net-tools openssh-client git make python3`, then install Rust with rustup.
+
+KVM note: `mkqnximage`'s QEMU runner enables KVM by itself when `/dev/kvm` is writable. All recorded results ran under TCG (no `/dev/kvm` on the dev box, where nested KVM hangs the guest). The image snippet appends `-smp 4 -vga std -display none` to the QEMU command line.
+
+### Steps
+
+From the repository root:
 
 ```sh
+export QNX_SDP=~/qnx800 GUEST_DIR=/opt/qnx-vm/sab     # defaults; GUEST_DIR must be writable
+source "$QNX_SDP/qnxsdp-env.sh"
 (cd host && cargo build --release)
-source ~/qnx800/qnxsdp-env.sh
 qcc -Vgcc_ntox86_64 -O2 -o guest/sab_workload guest/sab_workload.c
 qcc -Vgcc_ntox86_64 -O2 -o guest/sab_raw_io guest/sab_raw_io.c
 qcc -Vgcc_ntox86_64 -O2 -o guest/sab_i2c_workload guest/sab_i2c_workload.c
-scripts/fetch-patchbay.sh
-scripts/guest.sh build
-mkdir -p logs
+scripts/fetch-patchbay.sh          # clones Patchbay at bd2ffcd into third_party/ and builds it
+scripts/guest.sh build             # builds the QNX image in $GUEST_DIR (repo path substituted into the snippets)
+scripts/demo.sh                    # cold boot + benign check + two seeded I2C fault cases + report
+```
+
+To boot a guest by hand instead of running the demo, start the backends before QEMU:
+
+```sh
 scripts/backends.sh start i2c-benign
-scripts/guest.sh start
+scripts/guest.sh start             # sudo: runs scripts/setup-virbr0.sh, then mkqnximage --run under TCG
+scripts/guest.sh ssh 'uname -a'    # retry until the guest answers (TCG boot takes a minute or more)
+scripts/guest.sh stop
 ```
 
 `scripts/longrun.sh` cold-boots the guest and starts fresh backends itself. Its case summaries go into the output directory supplied as the second argument. 
@@ -132,7 +159,7 @@ Measured run: `scripts/longrun.sh 3700 results/longrun-20261207b` (QNX 8.0 x86_6
 | Hangs (guest operation exceeded its timeout) | 18 (17 virtio-blk, 1 virtio-i2c) |
 | Silent corruption cases (wrong data, success status) | 10 cases, 702 corrupt bytes total (6 blk / 624 bytes, 4 i2c / 78 bytes) |
 | Kernel survived | 100% (101 of 101 cases; serial heartbeat plus SSH probe) |
-| Recovered to benign I/O after the fault | 100% (101 of 101) |
+| Recovered to benign I/O after the fault | 100% (101 of 101), **with qualifications:** 20 of these (all virtio-blk) recovered only after a harness-forced driver restart, and 4 virtio-i2c cases recovered but ran degraded afterwards (see the next rows) |
 | Median driver restart time (supervisor) | not measured: the supervisor recorded 0 restart samples |
 | Harness-forced driver restarts | 20 (all virtio-blk); median 1396.5 ms, host clock, includes forced-kill and relaunch |
 | Degraded after recovery (Patchbay) | 4 of 49 i2c cases (`irq_storm` x3, `used_idx_back` x1); see the report |

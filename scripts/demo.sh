@@ -1,10 +1,11 @@
 #!/bin/bash
 # Saboteur demo: one short end-to-end session against Patchbay's QNX i2c-virtio driver.
 # cold boot (backends listening first) -> benign check -> two seeded fault cases -> recovery -> report.
-# usage: scripts/demo.sh [OUTDIR]     (needs: QNX SDP at ~/qnx800, guest image built by scripts/guest.sh build)
+# usage: scripts/demo.sh [OUTDIR]     (env: QNX_SDP default ~/qnx800, GUEST_DIR default /opt/qnx-vm/sab; builds the guest image if missing)
 set -eu
 export PATH="$HOME/.cargo/bin:$PATH"   # Rust stable via rustup (the distro rustc is too old for the locked crates)
 REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
+export QNX_SDP=${QNX_SDP:-$HOME/qnx800} GUEST_DIR=${GUEST_DIR:-/opt/qnx-vm/sab}
 OUT=${1:-results/demo-$(date +%Y%m%d-%H%M%S)}
 export RESULTS=$OUT TAG=demo EVLOG=logs/events-i2c-demo.jsonl
 mkdir -p "$OUT" logs
@@ -12,9 +13,9 @@ step(){ printf '\n\033[1m== %s\033[0m\n' "$*"; }
 
 step "1/6 build host backend and guest workload"
 (cd host && cargo build --release -q)
-[ -x guest/sab_i2c_workload ] || { source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -Vgcc_ntox86_64 -O2 -o guest/sab_i2c_workload guest/sab_i2c_workload.c; }
-[ -x guest/sab_raw_io ] || { source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -Vgcc_ntox86_64 -O2 -o guest/sab_raw_io guest/sab_raw_io.c; }
-[ -f /opt/qnx-vm/sab/output/ifs.bin ] || scripts/guest.sh build
+[ -x guest/sab_i2c_workload ] || { source "$QNX_SDP/qnxsdp-env.sh" >/dev/null; qcc -Vgcc_ntox86_64 -O2 -o guest/sab_i2c_workload guest/sab_i2c_workload.c; }
+[ -x guest/sab_raw_io ] || { source "$QNX_SDP/qnxsdp-env.sh" >/dev/null; qcc -Vgcc_ntox86_64 -O2 -o guest/sab_raw_io guest/sab_raw_io.c; }
+[ -f "$GUEST_DIR/output/ifs.bin" ] || scripts/guest.sh build
 
 step "2/6 cold boot: backends listen first, then QEMU (TCG) boots QNX 8.0"
 scripts/guest.sh stop >/dev/null 2>&1 || true; sleep 2

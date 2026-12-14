@@ -14,7 +14,7 @@ case "${1:-}" in --one|--setup) MODE=$1; shift;; esac
 DUR=${1:-3700}
 OUT=${OUT:-results/longrun-$(date +%Y%m%d-%H%M)}; [ $MODE = run ] && [ -n "${2:-}" ] && OUT=$2
 mkdir -p "$OUT"; export RESULTS=$OUT
-QOUT=/opt/qnx-vm/sab/output/qemu.out
+QOUT=${GUEST_DIR:-/opt/qnx-vm/sab}/output/qemu.out
 RUNLOG=$OUT/longrun.log
 TAG=${TAG:-longrun}
 export EVLOG=logs/events-i2c-$TAG.jsonl
